@@ -1,3 +1,4 @@
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -18,19 +19,29 @@ def main() -> None:
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
-    checkpoint_path = Path("checkpoints/cgan_shapes.pt")
+    checkpoint_path = Path(
+        "checkpoints/cgan_shapes_phase3_batch2_1.pt"
+    )
+
+    if not checkpoint_path.exists():
+        raise FileNotFoundError(
+            f"Checkpoint not found: {checkpoint_path}"
+        )
 
     output_dir = Path("outputs")
-    output_dir.mkdir(exist_ok=True)
+    output_dir.mkdir(parents=True, exist_ok=True)
 
     checkpoint = torch.load(
         checkpoint_path,
         map_location=device,
     )
 
+    architecture = checkpoint["architecture"]
+
     generator = CGANGenerator(
         latent_dim=checkpoint["noise_dim"],
         num_classes=checkpoint["num_classes"],
+        embedding_dim=architecture["generator_embedding_dim"],
     )
 
     generator.load_state_dict(
@@ -41,11 +52,12 @@ def main() -> None:
     generator.eval()
 
     class_names = checkpoint["class_names"]
-
+    num_classes = checkpoint["num_classes"]
     samples_per_class = 10
 
     labels = torch.arange(
-        checkpoint["num_classes"]
+        num_classes,
+        dtype=torch.long,
     ).repeat_interleave(samples_per_class)
 
     labels = labels.to(device)
@@ -64,12 +76,11 @@ def main() -> None:
 
     generated_images = generated_images.cpu()
 
-    num_classes = checkpoint["num_classes"]
-
     figure, axes = plt.subplots(
         num_classes,
         samples_per_class,
         figsize=(15, 6),
+        squeeze=False,
     )
 
     for class_index in range(num_classes):
@@ -79,16 +90,10 @@ def main() -> None:
                 + sample_index
             )
 
-            axis = axes[
-                class_index,
-                sample_index,
-            ]
+            axis = axes[class_index, sample_index]
 
             axis.imshow(
-                generated_images[
-                    image_index,
-                    0,
-                ],
+                generated_images[image_index, 0],
                 cmap="gray",
                 vmin=0,
                 vmax=1,
@@ -105,14 +110,14 @@ def main() -> None:
                 )
 
     figure.suptitle(
-        "Conditional GAN Generated Shapes",
+        "CGAN Batch 2 Generated Shapes",
         fontsize=16,
     )
 
     figure.tight_layout()
 
     output_path = (
-        output_dir / "cgan_generated_samples.png"
+        output_dir / "cgan_generated_samples_batch2_1.png"
     )
 
     figure.savefig(
@@ -123,7 +128,7 @@ def main() -> None:
 
     plt.close(figure)
 
-    print("=== CGAN SAMPLE GENERATION ===")
+    print("=== CGAN BATCH 2 SAMPLE GENERATION ===")
     print(f"Device: {device}")
     print(f"Checkpoint: {checkpoint_path}")
     print(f"Random seed: {seed}")

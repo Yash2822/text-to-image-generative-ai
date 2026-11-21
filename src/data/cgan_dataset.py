@@ -70,9 +70,20 @@ class CGANShapeDataset(Dataset):
             max(3, self.image_size // 8),
             max(4, self.image_size // 3),
         ))
-        margin = size + 1
-        center_x = int(self._rng.integers(margin, self.image_size - margin))
-        center_y = int(self._rng.integers(margin, self.image_size - margin))
+        max_extent = int(np.ceil(np.sqrt(2) * size)) + 1
+        margin = max_extent
+
+        if 2 * margin >= self.image_size:
+            raise ValueError(
+                "Shape size is too large for the configured image size"
+            )
+
+        center_x = int(
+            self._rng.integers(margin, self.image_size - margin)
+        )
+        center_y = int(
+            self._rng.integers(margin, self.image_size - margin)
+        )
         angle = float(self._rng.uniform(0.0, 2.0 * np.pi))
 
         if label == 0:

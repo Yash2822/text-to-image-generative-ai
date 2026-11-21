@@ -1,5 +1,7 @@
+
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import torch
@@ -10,28 +12,65 @@ from src.models.cgan_generator import CGANGenerator
 
 
 def main() -> None:
+    # --------------------------------------------------
+    # Evaluation configuration
+    # --------------------------------------------------
+
+    checkpoint_path = Path(
+        "checkpoints/cgan_shapes_phase3_batch2_1.pt"
+    )
+
+    dataset_seed = 42
+    evaluation_seed = 42
+    samples_per_class = 500
+    image_size = 64
+    training_samples_per_class = 1000
+
+    if not checkpoint_path.exists():
+        raise FileNotFoundError(
+            f"Checkpoint not found: {checkpoint_path}"
+        )
+
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
-    checkpoint_path = Path("checkpoints/cgan_shapes.pt")
+    # --------------------------------------------------
+    # Load checkpoint
+    # --------------------------------------------------
 
     checkpoint = torch.load(
         checkpoint_path,
         map_location=device,
+        weights_only=True,
     )
+
+    generator_state = checkpoint["generator_state_dict"]
+
+    # Infer embedding dimension from checkpoint weights.
+    embedding_dim = int(
+        generator_state["label_embedding.weight"].shape[1]
+    )
+
+    noise_dim = int(checkpoint["noise_dim"])
+    num_classes = int(checkpoint["num_classes"])
 
     generator = CGANGenerator(
-        latent_dim=checkpoint["noise_dim"],
-        num_classes=checkpoint["num_classes"],
+        latent_dim=noise_dim,
+        num_classes=num_classes,
+        embedding_dim=embedding_dim,
     )
 
-    generator.load_state_dict(
-        checkpoint["generator_state_dict"]
-    )
-
+    generator.load_state_dict(generator_state)
     generator.to(device)
+    generator.eval()
+
+    # --------------------------------------------------
+    # Reproducible evaluation dataset
+    # --------------------------------------------------
 
     dataset = CGANShapeDataset(
-        num_samples_per_class=100,
+        num_samples_per_class=training_samples_per_class,
+        image_size=image_size,
+        seed=dataset_seed,
     )
 
     evaluator = CGANEvaluator(
@@ -39,108 +78,120 @@ def main() -> None:
         device=device,
     )
 
-    samples_per_class = 20
-
     results = evaluator.evaluate_generator(
         dataset=dataset,
         samples_per_class=samples_per_class,
+        seed=evaluation_seed,
     )
 
-    print("=== CGAN EVALUATION ===")
+    # --------------------------------------------------
+    # Display results
+    # --------------------------------------------------
+
+    print("=== DETERMINISTIC CGAN EVALUATION ===")
     print(f"Device: {device}")
     print(f"Checkpoint: {checkpoint_path}")
+    print(f"Generator embedding dimension: {embedding_dim}")
+    print(f"Dataset seed: {dataset_seed}")
+    print(f"Evaluation seed: {evaluation_seed}")
     print(f"Samples per class: {samples_per_class}")
+    print(f"Image size: {image_size}x{image_size}")
     print()
 
     for class_name, metrics in results.items():
         print(f"Class: {class_name}")
         print()
 
-        print("Real samples")
+        print("Pixel statistics")
         print(
-            "Mean pixel intensity: "
+            f"Real mean intensity: "
             f"{metrics['real_mean_pixel_intensity']:.4f}"
         )
         print(
-            "Std pixel intensity: "
-            f"{metrics['real_std_pixel_intensity']:.4f}"
-        )
-        print(
-            "Number of samples: "
-            f"{metrics['num_real_samples']}"
-        )
-
-        print()
-        print("Generated samples")
-        print(
-            "Mean pixel intensity: "
+            f"Generated mean intensity: "
             f"{metrics['generated_mean_pixel_intensity']:.4f}"
         )
         print(
-            "Std pixel intensity: "
-            f"{metrics['generated_std_pixel_intensity']:.4f}"
-        )
-        print(
-            "Number of samples: "
-            f"{metrics['num_generated_samples']}"
-        )
-
-        print()
-        print("Pixel metric differences")
-        print(
-            "Mean intensity difference: "
+            f"Mean intensity difference: "
             f"{metrics['mean_pixel_intensity_difference']:.4f}"
         )
         print(
-            "Std intensity difference: "
+            f"Real standard deviation: "
+            f"{metrics['real_std_pixel_intensity']:.4f}"
+        )
+        print(
+            f"Generated standard deviation: "
+            f"{metrics['generated_std_pixel_intensity']:.4f}"
+        )
+        print(
+            f"Standard deviation difference: "
             f"{metrics['std_pixel_intensity_difference']:.4f}"
         )
 
         print()
         print("Shape-aware metrics")
 
+        for metric in (
+            "foreground_area_ratio",
+            "bounding_box_aspect_ratio",
+            "compactness",
+        ):
+            print(
+                f"Real {metric}: "
+                f"{metrics[f'real_{metric}']:.4f}"
+            )
+            print(
+                f"Generated {metric}: "
+                f"{metrics[f'generated_{metric}']:.4f}"
+            )
+            print(
+                f"{metric} difference: "
+                f"{metrics[f'{metric}_difference']:.4f}"
+            )
+
+        print()
+        print("Additional metrics")
         print(
-            "Real foreground area ratio: "
-            f"{metrics['real_foreground_area_ratio']:.4f}"
+            f"Geometry-based class consistency: "
+            f"{metrics['geometry_based_class_consistency']:.4f}"
         )
         print(
-            "Generated foreground area ratio: "
-            f"{metrics['generated_foreground_area_ratio']:.4f}"
-        )
-        print(
-            "Foreground area ratio difference: "
-            f"{metrics['foreground_area_ratio_difference']:.4f}"
+            f"Generated pixel diversity: "
+            f"{metrics['generated_pixel_diversity']:.4f}"
         )
 
-        print(
-            "Real bounding box aspect ratio: "
-            f"{metrics['real_bounding_box_aspect_ratio']:.4f}"
-        )
-        print(
-            "Generated bounding box aspect ratio: "
-            f"{metrics['generated_bounding_box_aspect_ratio']:.4f}"
-        )
-        print(
-            "Bounding box aspect ratio difference: "
-            f"{metrics['bounding_box_aspect_ratio_difference']:.4f}"
-        )
+        print()
+        print("-" * 50)
+        print()
 
-        print(
-            "Real compactness: "
-            f"{metrics['real_compactness']:.4f}"
-        )
-        print(
-            "Generated compactness: "
-            f"{metrics['generated_compactness']:.4f}"
+    # --------------------------------------------------
+    # Save machine-readable results
+    # --------------------------------------------------
+
+    output_dir = Path("evaluation_results")
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    output_path = output_dir / (
+        f"{checkpoint_path.stem}_evaluation.json"
     )
-        print(
-            "Compactness difference: "
-            f"{metrics['compactness_difference']:.4f}"
-        )
 
-        print()
-        print("-" * 40)
-        print()
+    report = {
+        "checkpoint": str(checkpoint_path),
+        "device": device,
+        "dataset_seed": dataset_seed,
+        "evaluation_seed": evaluation_seed,
+        "samples_per_class": samples_per_class,
+        "training_samples_per_class": training_samples_per_class,
+        "image_size": image_size,
+        "noise_dim": noise_dim,
+        "generator_embedding_dim": embedding_dim,
+        "results": results,
+    }
+
+    with output_path.open("w", encoding="utf-8") as file:
+        json.dump(report, file, indent=4)
+
+    print(f"Evaluation report saved to: {output_path}")
 
 
 if __name__ == "__main__":
