@@ -1,30 +1,19 @@
-"""Reusable Stable Diffusion inference wrapper.
+"""Memory-conscious Stable Diffusion inference wrapper.
 
-This is the baseline provided by the internship, refactored out of the
-original Colab notebook/script into an importable module. Behavior is
-intentionally preserved as-is (device selection, memory optimizations,
-scheduler switching, generation, saving) — this is a structural refactor,
-not a redesign. It becomes the foundation Task 5 fine-tunes on top of, and
-what Task 6's end-to-end pipeline calls into.
-
-Changes from the original:
-  - print() -> logging (see src/utils/logging.py)
-  - hardcoded model_id/device -> driven by InferenceConfig (src/utils/config.py)
-  - importable class instead of notebook-cell code
-  - configured scheduler is explicitly applied during initialization, fixing a
-    legacy bug where the pretrained pipeline scheduler could remain active
+Stable Diffusion's own tokenizer and text encoder handle prompt conditioning.
+The project's separate CLIP text encoder remains an independent component.
+CUDA execution uses sequential CPU offloading for low-VRAM devices.
 """
-
 from __future__ import annotations
 
 import gc
+import math
 import os
 import time
 from datetime import datetime
-from typing import Optional, Tuple
+from typing import Optional
 
 import torch
-from torch import autocast
 from PIL import Image
 from diffusers import (
     StableDiffusionPipeline,
@@ -51,96 +40,177 @@ SCHEDULER_MAP = {
 SCHEDULER_INFO = {
     "euler_a": ("Euler Ancestral", "Fast, good for creative images"),
     "euler": ("Euler", "Deterministic, consistent results"),
-    "ddim": ("DDIM", "Classic, good quality, slower"),
+    "ddim": ("DDIM", "Classic scheduler"),
     "dpm_solver": ("DPM Solver", "High quality, efficient"),
-    "lms": ("LMS", "Linear multistep, stable"),
+    "lms": ("LMS", "Linear multistep scheduler"),
 }
+
+MAX_SEED = 2**32 - 1
 
 
 def resolve_device(device: str) -> torch.device:
-    """Resolve 'auto'/'cuda'/'cpu' into a concrete torch.device.
+    """Resolve auto/cpu/cuda into a supported torch device."""
+    if not isinstance(device, str) or not device.strip():
+        raise ValueError("device must be a non-empty string")
 
-    Pulled out as a standalone function (rather than a private method) so
-    it can be unit-tested without loading any model weights.
-    """
-    if device == "auto":
-        if torch.cuda.is_available():
-            device = "cuda"
-            logger.info("GPU detected: %s", torch.cuda.get_device_name(0))
-            vram_gb = torch.cuda.get_device_properties(0).total_memory / 1024**3
-            logger.info("VRAM: %.1fGB", vram_gb)
-        else:
-            device = "cpu"
-            logger.info("Using CPU (GPU not available)")
-    return torch.device(device)
+    requested = device.strip().lower()
+    if requested == "auto":
+        requested = "cuda" if torch.cuda.is_available() else "cpu"
+
+    try:
+        resolved = torch.device(requested)
+    except (TypeError, RuntimeError) as exc:
+        raise ValueError(f"Invalid device: {device!r}") from exc
+
+    if resolved.type not in {"cpu", "cuda"}:
+        raise ValueError(
+            f"Unsupported device type {resolved.type!r}; use 'auto', 'cpu', or 'cuda'"
+        )
+
+    if resolved.type == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError(
+            "CUDA was requested, but PyTorch cannot access a CUDA device."
+        )
+
+    return resolved
 
 
 class StableDiffusionGenerator:
-    """Loads a pretrained Stable Diffusion pipeline and generates images."""
+    """Load a pretrained Stable Diffusion pipeline and generate images."""
 
     def __init__(self, config: InferenceConfig | None = None):
         self.config = config or InferenceConfig()
-        try:
-            self.device = resolve_device(self.config.device)
-            self.dtype = torch.float16 if self.device.type == "cuda" else torch.float32
+        self.device = resolve_device(self.config.device)
+        self.dtype = (
+            torch.float16 if self.device.type == "cuda" else torch.float32
+        )
+        self.offload_strategy = "none"
+        self.current_scheduler: str | None = None
 
-            logger.info("Initializing Stable Diffusion on %s", self.device)
-            logger.info("Using precision: %s", self.dtype)
+        logger.info("Initializing Stable Diffusion on %s", self.device)
+        logger.info("Using precision: %s", self.dtype)
 
-            self.pipe = self._load_pipeline(self.config.pretrained_model_id)
-            self.current_scheduler = self.config.default_scheduler
-            self.set_scheduler(self.current_scheduler)
-            logger.info("Stable Diffusion Generator ready")
-        except Exception as e:
-            logger.error("Initialization error: %s", e)
-            raise
+        self.pipe = self._load_pipeline(self.config.pretrained_model_id)
+
+        if not self.set_scheduler(self.config.default_scheduler):
+            raise ValueError(
+                f"Could not configure default scheduler "
+                f"{self.config.default_scheduler!r}"
+            )
+
+        logger.info(
+            "Stable Diffusion ready (offload strategy: %s)",
+            self.offload_strategy,
+        )
 
     def _load_pipeline(self, model_id: str) -> StableDiffusionPipeline:
+        """Load weights and configure placement once.
+
+        Safety checking is left enabled by Diffusers defaults. Sequential
+        offloading is selected for CUDA because the target GPU has limited VRAM.
+        """
         try:
             pipe = StableDiffusionPipeline.from_pretrained(
                 model_id,
                 torch_dtype=self.dtype,
-                safety_checker=None,
-                requires_safety_checker=False,
+                use_safetensors=True,
             )
-            logger.info("Applying memory optimizations")
-            pipe.enable_attention_slicing()
-            pipe.vae.enable_slicing()
-
-            try:
-                pipe.enable_xformers_memory_efficient_attention()
-                logger.info("XFormers attention: enabled")
-            except Exception as e:
-                logger.info("XFormers not available: %s", e)
 
             if self.device.type == "cuda":
-                try:
-                    pipe = pipe.to(self.device)
-                    logger.info("Full GPU loading: success")
-                except RuntimeError:
-                    logger.warning("GPU memory limited: using CPU offload")
-                    pipe.enable_model_cpu_offload()
+                pipe.enable_sequential_cpu_offload(
+                    gpu_id=self.device.index or 0,
+                    device=self.device.type,
+                )
+                self.offload_strategy = "sequential_cpu_offload"
+                logger.info("Sequential CPU offloading enabled")
             else:
-                pipe.enable_sequential_cpu_offload()
-                logger.info("CPU sequential offload: enabled")
+                pipe.to(self.device)
+                self.offload_strategy = "none"
+                logger.info("Pipeline loaded on CPU")
+
+            # Enable VAE slicing through the VAE module directly.
+            vae = getattr(pipe, "vae", None)
+            enable_slicing = getattr(vae, "enable_slicing", None)
+
+            if callable(enable_slicing):
+                enable_slicing()
+
             return pipe
-        except Exception as e:
-            raise RuntimeError(f"Failed to load model: {e}") from e
+        except Exception as exc:
+            raise RuntimeError(
+                f"Failed to load Stable Diffusion model {model_id!r}: {exc}"
+            ) from exc
 
     def set_scheduler(self, scheduler_name: str) -> bool:
+        """Switch scheduler, preserving the existing scheduler on failure."""
         if scheduler_name not in SCHEDULER_MAP:
             logger.warning("Unknown scheduler: %s", scheduler_name)
             return False
+
         try:
             scheduler_class = SCHEDULER_MAP[scheduler_name]
-            self.pipe.scheduler = scheduler_class.from_config(self.pipe.scheduler.config)
+            new_scheduler = scheduler_class.from_config(
+                self.pipe.scheduler.config
+            )
+            self.pipe.scheduler = new_scheduler
             self.current_scheduler = scheduler_name
-            name, desc = SCHEDULER_INFO[scheduler_name]
-            logger.info("Scheduler changed: %s (%s)", name, desc)
+            display_name, description = SCHEDULER_INFO[scheduler_name]
+            logger.info(
+                "Scheduler changed: %s (%s)", display_name, description
+            )
             return True
-        except Exception as e:
-            logger.error("Scheduler error: %s", e)
+        except Exception as exc:
+            logger.error("Could not apply scheduler %s: %s", scheduler_name, exc)
             return False
+
+    @staticmethod
+    def _validate_generation_inputs(
+        prompt: str,
+        negative_prompt: str,
+        width: int,
+        height: int,
+        num_inference_steps: int,
+        guidance_scale: float,
+        seed: int | None,
+    ) -> None:
+        if not isinstance(prompt, str) or not prompt.strip():
+            raise ValueError("Prompt must be a non-empty string")
+        if not isinstance(negative_prompt, str):
+            raise TypeError("negative_prompt must be a string")
+
+        for name, value in (("width", width), ("height", height)):
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise TypeError(f"{name} must be an integer")
+            if value <= 0:
+                raise ValueError(f"{name} must be positive")
+            if value % 8 != 0:
+                raise ValueError(
+                    f"{name} must be divisible by 8; received {value}. "
+                    "Dimensions will not be silently changed."
+                )
+
+        if (
+            isinstance(num_inference_steps, bool)
+            or not isinstance(num_inference_steps, int)
+        ):
+            raise TypeError("num_inference_steps must be an integer")
+        if num_inference_steps <= 0:
+            raise ValueError("num_inference_steps must be positive")
+
+        if isinstance(guidance_scale, bool) or not isinstance(
+            guidance_scale, (int, float)
+        ):
+            raise TypeError("guidance_scale must be a number")
+        if not math.isfinite(float(guidance_scale)):
+            raise ValueError("guidance_scale must be finite")
+        if guidance_scale < 0:
+            raise ValueError("guidance_scale cannot be negative")
+
+        if seed is not None:
+            if isinstance(seed, bool) or not isinstance(seed, int):
+                raise TypeError("seed must be an integer or None")
+            if not 0 <= seed <= MAX_SEED:
+                raise ValueError(f"seed must be between 0 and {MAX_SEED}")
 
     def generate_image(
         self,
@@ -151,74 +221,108 @@ class StableDiffusionGenerator:
         num_inference_steps: int = 20,
         guidance_scale: float = 7.5,
         seed: Optional[int] = None,
-        scheduler: str = "euler_a",
-    ) -> Tuple[Image.Image, dict]:
-        if not prompt.strip():
-            raise ValueError("Prompt cannot be empty")
-
-        self.set_scheduler(scheduler)
-        if seed is None:
-            seed = torch.randint(0, 2**32, (1,)).item()
-
-        generator = torch.Generator(device=self.device)
-        generator.manual_seed(seed)
-
-        width = (width // 8) * 8
-        height = (height // 8) * 8
-
-        logger.info("Generating: '%s...'", prompt[:50])
-        logger.info(
-            "Size: %dx%d, Steps: %d, CFG: %.1f, Seed: %d, Scheduler: %s",
-            width, height, num_inference_steps, guidance_scale, seed, scheduler,
+        scheduler: str | None = None,
+    ) -> tuple[Image.Image, dict]:
+        """Generate one image and return it with reproducibility metadata."""
+        self._validate_generation_inputs(
+            prompt=prompt,
+            negative_prompt=negative_prompt,
+            width=width,
+            height=height,
+            num_inference_steps=num_inference_steps,
+            guidance_scale=guidance_scale,
+            seed=seed,
         )
 
-        start_time = time.time()
+        requested_scheduler = scheduler or self.current_scheduler
+        if not requested_scheduler:
+            raise RuntimeError("No scheduler is configured")
+        if not self.set_scheduler(requested_scheduler):
+            raise ValueError(
+                f"Unsupported or unusable scheduler: {requested_scheduler!r}"
+            )
+
+        resolved_seed = (
+            int(torch.randint(0, MAX_SEED + 1, (1,)).item())
+            if seed is None
+            else seed
+        )
+
+        # Generate the random noise on CPU to minimize VRAM usage. Diffusers
+        # transfers latent tensors to the pipeline execution device.
+        generator = torch.Generator(device="cpu")
+        generator.manual_seed(resolved_seed)
+
+        generation_kwargs = {
+            "prompt": prompt.strip(),
+            "negative_prompt": negative_prompt.strip() or None,
+            "width": width,
+            "height": height,
+            "num_inference_steps": num_inference_steps,
+            "guidance_scale": float(guidance_scale),
+            "generator": generator,
+        }
+
+        logger.info(
+            "Generating image: size=%dx%d, steps=%d, guidance=%.2f, "
+            "seed=%d, scheduler=%s",
+            width,
+            height,
+            num_inference_steps,
+            guidance_scale,
+            resolved_seed,
+            self.current_scheduler,
+        )
+
+        start_time = time.perf_counter()
         try:
             with torch.inference_mode():
-                gen_kwargs = dict(
-                    prompt=prompt,
-                    negative_prompt=negative_prompt if negative_prompt else None,
-                    width=width,
-                    height=height,
-                    num_inference_steps=num_inference_steps,
-                    guidance_scale=guidance_scale,
-                    generator=generator,
-                )
-                if self.device.type == "cuda" and self.dtype == torch.float16:
-                    with autocast(self.device.type):
-                        result = self.pipe(**gen_kwargs)
-                else:
-                    result = self.pipe(**gen_kwargs)
+                result = self.pipe(**generation_kwargs)
 
-            generation_time = time.time() - start_time
+            if self.device.type == "cuda":
+                torch.cuda.synchronize(self.device)
+
+            if not getattr(result, "images", None):
+                raise RuntimeError(
+                    "The diffusion pipeline returned no generated images."
+                )
+
+            generation_time = time.perf_counter() - start_time
+            image = result.images[0]
             metadata = {
-                "prompt": prompt,
-                "negative_prompt": negative_prompt,
+                "model_id": self.config.pretrained_model_id,
+                "prompt": prompt.strip(),
+                "negative_prompt": negative_prompt.strip(),
                 "width": width,
                 "height": height,
                 "steps": num_inference_steps,
-                "guidance_scale": guidance_scale,
-                "scheduler": scheduler,
-                "seed": seed,
+                "guidance_scale": float(guidance_scale),
+                "scheduler": self.current_scheduler,
+                "seed": resolved_seed,
                 "generation_time": round(generation_time, 2),
                 "device": str(self.device),
                 "dtype": str(self.dtype),
+                "offload_strategy": self.offload_strategy,
+                "safety_checker_enabled": (
+                    getattr(self.pipe, "safety_checker", None) is not None
+                ),
             }
-            logger.info("Generated in %.2fs", generation_time)
-            return result.images[0], metadata
+            logger.info("Generated image in %.2f seconds", generation_time)
+            return image, metadata
 
-        except torch.cuda.OutOfMemoryError as e:
+        except torch.cuda.OutOfMemoryError as exc:
             self._cleanup_memory()
             raise RuntimeError(
-                "GPU out of memory. Try reducing image size, fewer steps, "
-                "or use CPU mode."
-            ) from e
-        except Exception as e:
-            raise RuntimeError(f"Generation failed: {e}") from e
-        finally:
-            self._cleanup_memory()
+                "CUDA ran out of memory during generation. Sequential CPU "
+                "offloading is already enabled. Try a smaller resolution "
+                "(for example 384x384), fewer inference steps, or close other "
+                "GPU-intensive applications."
+            ) from exc
+        except Exception as exc:
+            raise RuntimeError(f"Generation failed: {exc}") from exc
 
-    def _cleanup_memory(self):
+    def _cleanup_memory(self) -> None:
+        """Release cached GPU memory after an out-of-memory failure."""
         gc.collect()
         if self.device.type == "cuda":
             torch.cuda.empty_cache()
@@ -226,26 +330,49 @@ class StableDiffusionGenerator:
     def get_memory_usage(self) -> dict:
         if self.device.type == "cuda":
             return {
-                "allocated_gb": torch.cuda.memory_allocated() / 1024**3,
-                "reserved_gb": torch.cuda.memory_reserved() / 1024**3,
-                "max_allocated_gb": torch.cuda.max_memory_allocated() / 1024**3,
-                "total_gb": torch.cuda.get_device_properties(0).total_memory / 1024**3,
+                "allocated_gb": (
+                    torch.cuda.memory_allocated(self.device) / 1024**3
+                ),
+                "reserved_gb": (
+                    torch.cuda.memory_reserved(self.device) / 1024**3
+                ),
+                "max_allocated_gb": (
+                    torch.cuda.max_memory_allocated(self.device) / 1024**3
+                ),
+                "total_gb": (
+                    torch.cuda.get_device_properties(
+                        self.device
+                    ).total_memory / 1024**3
+                ),
             }
-        return {"device": "cpu", "note": "CPU memory tracking not available"}
+        return {
+            "device": "cpu",
+            "note": "CUDA memory tracking is not available in CPU mode",
+        }
 
-    def save_image(self, image: Image.Image, metadata: dict, output_dir: str | None = None) -> str:
+    def save_image(
+        self,
+        image: Image.Image,
+        metadata: dict,
+        output_dir: str | None = None,
+    ) -> str:
         output_dir = output_dir or self.config.output_dir
         os.makedirs(output_dir, exist_ok=True)
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        filename = f"sd_gen_{timestamp}_s{metadata['seed']}_{metadata['width']}x{metadata['height']}.png"
+
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+        filename = (
+            f"sd_gen_{timestamp}_s{metadata['seed']}_"
+            f"{metadata['width']}x{metadata['height']}.png"
+        )
         filepath = os.path.join(output_dir, filename)
-        image.save(filepath)
+        image.save(filepath, format="PNG")
 
         metadata_file = filepath.replace(".png", "_metadata.txt")
-        with open(metadata_file, "w") as f:
-            f.write("Stable Diffusion Generation Metadata\n")
-            f.write("=" * 40 + "\n")
+        with open(metadata_file, "w", encoding="utf-8") as file:
+            file.write("Stable Diffusion Generation Metadata\n")
+            file.write("=" * 40 + "\n")
             for key, value in metadata.items():
-                f.write(f"{key}: {value}\n")
-        logger.info("Saved: %s", filepath)
+                file.write(f"{key}: {value}\n")
+
+        logger.info("Saved generated image: %s", filepath)
         return filepath
