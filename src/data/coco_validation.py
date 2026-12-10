@@ -1,5 +1,10 @@
+from __future__ import annotations
+
+import math
 from dataclasses import dataclass, field
+from numbers import Real
 from pathlib import Path
+from typing import Any
 
 from src.data.coco_annotations import COCOAnnotationLoader
 
@@ -25,6 +30,14 @@ class COCOValidator:
         self.loader = loader
         self.image_dir = Path(image_dir)
 
+    @staticmethod
+    def _is_finite_number(value: Any) -> bool:
+        return (
+            isinstance(value, Real)
+            and not isinstance(value, bool)
+            and math.isfinite(float(value))
+        )
+
     def validate(self) -> ValidationReport:
         report = ValidationReport()
 
@@ -40,66 +53,77 @@ class COCOValidator:
 
         return report
 
-    def _validate_image_directory(
-        self,
-        report: ValidationReport,
-    ) -> None:
+    def _validate_image_directory(self, report: ValidationReport) -> None:
         if not self.image_dir.exists():
             report.errors.append(
                 f"Image directory does not exist: {self.image_dir}"
             )
+        elif not self.image_dir.is_dir():
+            report.errors.append(
+                f"Image path is not a directory: {self.image_dir}"
+            )
 
-    def _validate_unique_ids(
-        self,
-        report: ValidationReport,
-    ) -> None:
-        image_ids = [
-            image["id"]
-            for image in self.loader.instances["images"]
-        ]
+    def _validate_unique_ids(self, report: ValidationReport) -> None:
+        id_groups = (
+            (
+                "image",
+                [image["id"] for image in self.loader.instances["images"]],
+            ),
+            (
+                "object annotation",
+                [
+                    annotation["id"]
+                    for annotation in self.loader.instances["annotations"]
+                ],
+            ),
+            (
+                "caption",
+                [
+                    annotation["id"]
+                    for annotation in self.loader.captions["annotations"]
+                ],
+            ),
+        )
 
-        annotation_ids = [
-            annotation["id"]
-            for annotation in self.loader.instances["annotations"]
-        ]
+        for label, ids in id_groups:
+            try:
+                duplicate = len(ids) != len(set(ids))
+            except TypeError:
+                report.errors.append(
+                    f"Invalid {label} IDs: IDs must be hashable scalar values"
+                )
+                continue
 
-        caption_ids = [
-            annotation["id"]
-            for annotation in self.loader.captions["annotations"]
-        ]
+            if duplicate:
+                if label == "object annotation":
+                    report.errors.append(
+                        "Duplicate object annotation IDs detected"
+                    )
+                else:
+                    report.errors.append(f"Duplicate {label} IDs detected")
 
-        if len(image_ids) != len(set(image_ids)):
-            report.errors.append("Duplicate image IDs detected")
+    def _validate_image_files(self, report: ValidationReport) -> None:
+        if not self.image_dir.is_dir():
+            return
 
-        if len(annotation_ids) != len(set(annotation_ids)):
-            report.errors.append("Duplicate object annotation IDs detected")
-
-        if len(caption_ids) != len(set(caption_ids)):
-            report.errors.append("Duplicate caption IDs detected")
-
-    def _validate_image_files(
-        self,
-        report: ValidationReport,
-    ) -> None:
         missing = []
-
         for image in self.loader.instances["images"]:
-            path = self.image_dir / image["file_name"]
+            file_name = image.get("file_name")
+            if not isinstance(file_name, str) or not file_name:
+                missing.append(str(file_name))
+                continue
 
-            if not path.exists():
-                missing.append(image["file_name"])
+            path = self.image_dir / file_name
+            if not path.is_file():
+                missing.append(file_name)
 
         if missing:
             report.errors.append(
                 f"{len(missing)} image files are missing"
             )
 
-    def _validate_annotation_references(
-        self,
-        report: ValidationReport,
-    ) -> None:
+    def _validate_annotation_references(self, report: ValidationReport) -> None:
         valid_image_ids = set(self.loader.images_by_id)
-
         invalid = [
             annotation["id"]
             for annotation in self.loader.instances["annotations"]
@@ -108,16 +132,11 @@ class COCOValidator:
 
         if invalid:
             report.errors.append(
-                f"{len(invalid)} object annotations reference "
-                "unknown images"
+                f"{len(invalid)} object annotations reference unknown images"
             )
 
-    def _validate_category_references(
-        self,
-        report: ValidationReport,
-    ) -> None:
+    def _validate_category_references(self, report: ValidationReport) -> None:
         valid_category_ids = set(self.loader.categories_by_id)
-
         invalid = [
             annotation["id"]
             for annotation in self.loader.instances["annotations"]
@@ -126,16 +145,11 @@ class COCOValidator:
 
         if invalid:
             report.errors.append(
-                f"{len(invalid)} annotations reference "
-                "unknown categories"
+                f"{len(invalid)} annotations reference unknown categories"
             )
 
-    def _validate_caption_references(
-        self,
-        report: ValidationReport,
-    ) -> None:
+    def _validate_caption_references(self, report: ValidationReport) -> None:
         valid_image_ids = set(self.loader.images_by_id)
-
         invalid = [
             annotation["id"]
             for annotation in self.loader.captions["annotations"]
@@ -147,14 +161,14 @@ class COCOValidator:
                 f"{len(invalid)} captions reference unknown images"
             )
 
-    def _validate_image_dimensions(
-        self,
-        report: ValidationReport,
-    ) -> None:
+    def _validate_image_dimensions(self, report: ValidationReport) -> None:
         invalid = [
             image["id"]
             for image in self.loader.instances["images"]
-            if image["width"] <= 0 or image["height"] <= 0
+            if not self._is_finite_number(image.get("width"))
+            or not self._is_finite_number(image.get("height"))
+            or image["width"] <= 0
+            or image["height"] <= 0
         ]
 
         if invalid:
@@ -162,22 +176,39 @@ class COCOValidator:
                 f"{len(invalid)} images have invalid dimensions"
             )
 
-    def _validate_bounding_boxes(
-        self,
-        report: ValidationReport,
-    ) -> None:
+    def _validate_bounding_boxes(self, report: ValidationReport) -> None:
         invalid = 0
 
         for annotation in self.loader.instances["annotations"]:
             bbox = annotation.get("bbox")
-
-            if not bbox or len(bbox) != 4:
+            if not isinstance(bbox, (list, tuple)) or len(bbox) != 4:
                 invalid += 1
                 continue
 
-            _, _, width, height = bbox
+            x, y, width, height = bbox
+            if not all(
+                self._is_finite_number(value)
+                for value in (x, y, width, height)
+            ):
+                invalid += 1
+                continue
 
-            if width <= 0 or height <= 0:
+            if x < 0 or y < 0 or width <= 0 or height <= 0:
+                invalid += 1
+                continue
+
+            image = self.loader.images_by_id.get(annotation["image_id"])
+            if image is None:
+                # The image-reference check reports this independently.
+                continue
+
+            image_width = image.get("width")
+            image_height = image.get("height")
+            if not self._is_finite_number(image_width) or not self._is_finite_number(image_height):
+                # The dimension check reports invalid image metadata.
+                continue
+
+            if x + width > image_width or y + height > image_height:
                 invalid += 1
 
         if invalid:
@@ -185,20 +216,16 @@ class COCOValidator:
                 f"{invalid} annotations have invalid bounding boxes"
             )
 
-    def _validate_captions(
-        self,
-        report: ValidationReport,
-    ) -> None:
+    def _validate_captions(self, report: ValidationReport) -> None:
         empty = [
             annotation["id"]
             for annotation in self.loader.captions["annotations"]
-            if not annotation["caption"].strip()
+            if not isinstance(annotation.get("caption"), str)
+            or not annotation["caption"].strip()
         ]
 
         if empty:
-            report.errors.append(
-                f"{len(empty)} empty captions detected"
-            )
+            report.errors.append(f"{len(empty)} empty captions detected")
 
         images_without_captions = [
             image_id
