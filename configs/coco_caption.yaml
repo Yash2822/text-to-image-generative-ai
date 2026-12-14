@@ -1,0 +1,15 @@
+experiment_name: coco_caption_input_pipeline
+
+coco:
+  # Environment variables make the local Windows paths account-portable.
+  annotation_dir: "%USERPROFILE%/fiftyone/coco-2017/raw"
+  train_image_dir: "D:/datasets/coco-2017/train2017"
+  validation_image_dir: "%USERPROFILE%/fiftyone/coco-2017/validation/data"
+  # Initial smoke-test resolution, not the final model training resolution.
+  image_size: 256
+  image_range: zero_one
+  text_model_name: openai/clip-vit-base-patch32
+  batch_size: 4
+  num_workers: 0
+  pin_memory: false
+  max_caption_length: 77

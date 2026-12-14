@@ -17,6 +17,7 @@ Design:
 from __future__ import annotations
 
 import dataclasses
+import os
 from pathlib import Path
 from typing import Any
 
@@ -31,6 +32,78 @@ class DataConfig:
     image_size: int = 64
     batch_size: int = 32
     num_workers: int = 4
+
+
+@dataclasses.dataclass
+class COCODataConfig:
+    """Paths and batching/preprocessing settings for COCO 2017 captions."""
+
+    annotation_dir: str = ""
+    train_image_dir: str = ""
+    validation_image_dir: str = ""
+    image_size: int = 256
+    image_range: str = "zero_one"
+    text_model_name: str = "openai/clip-vit-base-patch32"
+    batch_size: int = 4
+    num_workers: int = 0
+    pin_memory: bool = False
+    max_caption_length: int = 77
+
+    def __post_init__(self) -> None:
+        for name in (
+            "annotation_dir",
+            "train_image_dir",
+            "validation_image_dir",
+        ):
+            value = getattr(self, name)
+            if not isinstance(value, str):
+                raise TypeError(f"{name} must be a string")
+
+        for name in ("image_size", "batch_size", "max_caption_length"):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise TypeError(f"{name} must be an integer")
+            if value <= 0:
+                raise ValueError(f"{name} must be positive")
+
+        if isinstance(self.num_workers, bool) or not isinstance(
+            self.num_workers, int
+        ):
+            raise TypeError("num_workers must be an integer")
+        if self.num_workers < 0:
+            raise ValueError("num_workers cannot be negative")
+        if not isinstance(self.pin_memory, bool):
+            raise TypeError("pin_memory must be a boolean")
+        if self.image_range not in ("zero_one", "minus_one_one"):
+            raise ValueError(
+                "image_range must be 'zero_one' or 'minus_one_one'"
+            )
+        if (
+            not isinstance(self.text_model_name, str)
+            or not self.text_model_name.strip()
+        ):
+            raise ValueError("text_model_name must be a non-empty string")
+
+    @staticmethod
+    def resolve_path(value: str) -> Path:
+        return Path(os.path.expandvars(value)).expanduser()
+
+    @property
+    def resolved_annotation_dir(self) -> Path:
+        if not self.annotation_dir.strip():
+            raise ValueError("COCO annotation_dir must be configured")
+        return self.resolve_path(self.annotation_dir)
+
+    def image_dir_for(self, split: str) -> Path:
+        if split == "train":
+            value = self.train_image_dir
+        elif split == "validation":
+            value = self.validation_image_dir
+        else:
+            raise ValueError("split must be 'train' or 'validation'")
+        if not value.strip():
+            raise ValueError(f"COCO {split}_image_dir must be configured")
+        return self.resolve_path(value)
 
 
 @dataclasses.dataclass
@@ -88,12 +161,16 @@ class ExperimentConfig:
     training: TrainingConfig = dataclasses.field(default_factory=TrainingConfig)
     tracking: TrackingConfig = dataclasses.field(default_factory=TrackingConfig)
     inference: InferenceConfig = dataclasses.field(default_factory=InferenceConfig)
+    # Append new config sections to preserve the existing positional field order.
+    coco: COCODataConfig = dataclasses.field(default_factory=COCODataConfig)
 
 
 def _build_section(section_cls: type, raw: dict[str, Any] | None) -> Any:
     """Instantiate a dataclass section from a dict, ignoring absent keys."""
     if raw is None:
         return section_cls()
+    if not isinstance(raw, dict):
+        raise ValueError(f"{section_cls.__name__} config must be a mapping")
     valid_fields = {f.name for f in dataclasses.fields(section_cls)}
     unknown = set(raw) - valid_fields
     if unknown:
@@ -115,12 +192,15 @@ def load_config(path: str | Path) -> ExperimentConfig:
     if not path.exists():
         raise FileNotFoundError(f"Config file not found: {path}")
 
-    with path.open("r") as f:
+    with path.open("r", encoding="utf-8") as f:
         raw = yaml.safe_load(f) or {}
+    if not isinstance(raw, dict):
+        raise ValueError("Experiment config must contain a YAML mapping")
 
     return ExperimentConfig(
         experiment_name=raw.get("experiment_name", "unnamed_experiment"),
         data=_build_section(DataConfig, raw.get("data")),
+        coco=_build_section(COCODataConfig, raw.get("coco")),
         model=_build_section(ModelConfig, raw.get("model")),
         training=_build_section(TrainingConfig, raw.get("training")),
         tracking=_build_section(TrackingConfig, raw.get("tracking")),

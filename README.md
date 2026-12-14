@@ -1,109 +1,47 @@
-# Text-to-Image Generation: From CGAN to Fine-Tuned Diffusion
+# COCO Text-CGAN conditioning correction
 
-**Status:**  Scaffolding stage — core pipeline in progress.
+This is an additive patch for the existing COCO text-conditioned GAN project. It preserves the legacy 64x64 shape CGAN and the COCO baseline/attention model architectures.
 
-An end-to-end generative vision-language project that builds up a
-text-to-image system in stages: dataset analysis, text embeddings, a
-conditional GAN, attention-augmented generation, and finally fine-tuning a
-pretrained diffusion model (Stable Diffusion) on a custom dataset — with a
-shared, reusable codebase across every stage rather than disconnected
-scripts.
+## Changes
 
-## Why this project
+- Adds explicit mismatched real-image/caption negative pairs to the discriminator objective.
+- Adds a deterministic, image-ID-aware caption mismatch index builder.
+- Records mismatch loss and mismatch probability in `metrics.csv`.
+- Requires training batches of at least two and drops an incomplete final batch.
+- Repeats one fixed latent vector across fixed validation prompts for a controlled prompt-sensitivity check.
+- Increments checkpoint format to version 3 so the old GroupNorm pilot checkpoints cannot be resumed accidentally.
 
-Most educational GAN/diffusion projects are single notebooks that generate
-plausible-looking outputs once and are never touched again. This repository
-is structured to mirror how these models are actually built and evaluated
-in practice: config-driven experiments, reproducible training runs,
-quantitative evaluation (not just "the images look okay"), and a codebase
-that stays coherent as it grows from a CGAN baseline to a fine-tuned
-diffusion pipeline.
+## Files to merge
 
-## Roadmap
+Extract this ZIP into the project root and overwrite matching files:
 
-| Stage | Description | Status |
-|---|---|---|
-| 1 | Dataset analysis (COCO / Oxford-102 Flowers) | Successfully Implemented |
-| 2 | Text preprocessing — tokenization & embeddings (Hugging Face) | Successfully Implemented |
-| 3 | Conditional GAN (label/text-conditioned generation) | Successfully Implemented |
-| 4 | Attention-augmented GAN (self-/cross-attention) | In working |
-| 5 | Fine-tuning a pretrained diffusion model (LoRA / DreamBooth) | ⬜ Not started |
-| 6 | End-to-end pipeline: text → tokenizer → embedding → generator → image | ⬜ Not started |
+- `scripts/train_coco_text_cgan.py`
+- `src/training/coco_text_cgan_trainer.py`
+- `src/training/caption_mismatch.py` (new)
+- `tests/test_coco_text_cgan.py`
+- `tests/test_coco_text_cgan_attention.py`
+- `tests/test_coco_text_cgan_experiment.py`
+- `tests/test_caption_mismatch.py` (new)
+- `docs/coco_text_cgan_conditioning_negatives.md` (new)
 
-## Project structure
+No dataset, checkpoint, model architecture source or legacy CGAN file is overwritten.
 
-```
-├── app/                # Gradio demo entrypoint (thin UI layer, no logic)
-├── configs/            # YAML experiment configs (one per run)
-├── data/                # raw/ and processed/ data (gitignored — see data/README.md)
-├── src/
-│   ├── inference/         # baseline pretrained Stable Diffusion wrapper
-│   ├── data/               # dataset classes, preprocessing, tokenization
-│   ├── models/              # generator, discriminator, attention blocks
-│   ├── training/              # training loops, loss functions
-│   ├── evaluation/             # FID, CLIP score, other metrics
-│   └── utils/                   # config loading, logging, checkpointing
-├── notebooks/           # exploration only — no production logic
-├── experiments/          # checkpoints & run logs (gitignored)
-├── outputs/                # generated images / sample grids (gitignored)
-├── tests/                    # unit tests
-└── docs/
-    └── legacy/                # original provided files, kept for reference only
+## Tests
+
+```powershell
+pytest tests/test_caption_mismatch.py tests/test_coco_text_cgan.py tests/test_coco_text_cgan_attention.py tests/test_coco_text_cgan_experiment.py tests/test_coco_text_cgan_normalization.py tests/test_resumable_random_sampler.py -q
 ```
 
-## Baseline: Stable Diffusion inference
+Expected: 47 passed.
 
-The internship-provided project (a Colab notebook + script wrapping a
-pretrained Stable Diffusion pipeline) has been refactored into
-`src/inference/diffusion_pipeline.py`, with the Gradio demo moved to
-`app/gradio_app.py`. Behavior is preserved and covered by tests in
-`tests/test_diffusion_pipeline.py`, with one intentional fix documented
-in `docs/legacy/README.md`. Run the demo with:
+## Start fresh pilot runs
 
-```bash
-python -m app.gradio_app
+Old GroupNorm pilot checkpoints use checkpoint format version 2. This update uses version 3 and must start with new run names.
+
+```powershell
+python scripts/train_coco_text_cgan.py --architecture baseline --run-name coco_baseline_mismatch_seed42 --max-steps 1000 --batch-size 2 --base-channels 16 --seed 42 --device auto
+
+python scripts/train_coco_text_cgan.py --architecture attention --run-name coco_attention_mismatch_seed42 --max-steps 1000 --batch-size 2 --base-channels 16 --seed 42 --device auto
 ```
 
-Config is YAML, parsed into typed Python dataclasses (`src/utils/config.py`)
-rather than passed around as raw dicts — see that file's docstring for why.
-
-## Setup
-
-```bash
-python -m venv venv
-source venv/bin/activate   # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-```
-
-## Running tests
-
-```bash
-pytest tests/
-```
-
-## Experiment tracking
-
-Weights & Biases is used for tracking training runs, starting from Task 3
-(the CGAN baseline) once real training begins. Enable it by setting
-`tracking.enabled: true` in a config file.
-
-## License
-
-MIT — see [LICENSE](LICENSE).
-
-## Real-model baseline verification
-
-The normal unit tests mock model weights so they stay fast and deterministic.
-Before extending the project, run one real Stable Diffusion inference smoke test
-on suitable hardware:
-
-```bash
-python scripts/smoke_test_sd.py
-```
-
-The default run fixes the prompt, seed, scheduler, resolution, inference steps,
-and guidance scale, then records generation time, device, dtype, model ID, and
-GPU memory information when CUDA is available. The generated image and JSON
-metadata are written under `outputs/baseline/`. This gives later fine-tuning and
-optimization work a reproducible inference baseline rather than a purely
-qualitative reference.
+Start with batch size 2 on the 4 GB RTX 3050 and verify peak allocated CUDA memory from the script output. This is a pilot for text/image alignment and early learning dynamics, not a full epoch.
