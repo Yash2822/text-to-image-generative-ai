@@ -44,12 +44,14 @@ flowchart TD
 ```text
 .
 ├── app/
-│   └── gradio_app.py
+│   ├── gradio_app.py
+│   └── project_showcase.py
 ├── configs/
 │   ├── base.yaml
 │   ├── coco_caption.yaml
 │   ├── sd_baseline.yaml
-│   └── sd15_coco_lora.yaml
+│   ├── sd15_coco_lora.yaml
+│   └── showcase.yaml
 ├── data/
 │   └── README.md
 ├── docs/
@@ -60,6 +62,7 @@ flowchart TD
 │   ├── coco_text_gan_v2_design.md
 │   ├── sd15_coco_lora_implementation_notes.md
 │   ├── task6_lora_integration.md
+│   ├── six_task_showcase.md
 │   └── legacy/
 ├── evaluation_results/
 ├── scripts/
@@ -235,6 +238,33 @@ The app uses a single shared pipeline, releases the previous backend before swit
 
 For the 4 GB RTX 3050, use 512×512 images, moderate inference steps, and one generation at a time. Sequential CPU offloading reduces GPU memory pressure at the cost of speed. See [Task 6 integration notes](docs/task6_lora_integration.md).
 
+## Six-task project showcase
+
+The Showcase Runner demonstrates the six work packages sequentially and writes a timestamped report and image gallery. It does not train models or overwrite prior runs.
+
+```powershell
+# Quick preflight: configs, code imports, local artifact presence and Gradio construction.
+# No model weights are loaded and no images are generated.
+python -m app.project_showcase --profile quick
+
+# Full demonstration using the configured COCO data, GAN checkpoints and SD adapter.
+python -m app.project_showcase --profile full --device cuda
+
+# Run only selected stages while debugging.
+python -m app.project_showcase --profile quick --only 1,2,6
+
+# Build the report first, then launch the Gradio app.
+python -m app.project_showcase --profile full --device cuda --launch-ui
+```
+
+Before running the full profile, configure the exact COCO Text-GAN V2 baseline and attention checkpoint paths in `configs/showcase.yaml`, under `artifacts.gan_baseline_checkpoint` and `artifacts.gan_attention_checkpoint`. The runner does not guess between experiment runs. The LoRA adapter defaults to `%USERPROFILE%\sd_lora_runs\sd15_coco_lora\adapter` or the `SD15_COCO_LORA_ADAPTER_DIR` environment variable.
+
+The full profile checks a deterministic sample of 128 COCO training images and 128 validation images by default. Set `showcase.image_checks: 0` or pass `--image-checks 0` to decode every image in both configured splits. It then validates CLIP embeddings, generates matched fixed-seed samples from the V2 baseline and attention GANs, generates paired Base SD 1.5/COCO LoRA images when the adapter is available, and constructs the Gradio interface. The stages run sequentially to limit GPU memory use on a 4 GB device.
+
+Every stage is reported as `PASS`, `FAIL`, `SKIPPED` or `PARTIAL`. Missing GAN checkpoints are skipped, not counted as successful. A successful generation demonstrates that inference executes; it does not claim that the GAN or LoRA improves image quality. Reports and images are written to `outputs/project_showcase/<run-id>/`, including `summary.json`, `summary.md`, `environment.json` and `gallery/index.html`.
+
+See [Six-Task Showcase Runner](docs/six_task_showcase.md) for checkpoint setup, status semantics, resource behavior and output details.
+
 ## Evaluation summary
 
 The following are the recorded project results, not universal claims about these model families.
@@ -256,6 +286,8 @@ The finalization regression run was completed on **17 December 2026** in the pro
 pytest -q
 332 passed in 39.55s
 ```
+
+That result is the Version 1.0.0 regression baseline, before the Showcase Runner tests were added. Run the complete suite again on the showcase feature branch to validate the expanded test set.
 
 The suite includes unit tests, configuration checks and mocked integration tests for the Gradio/base/LoRA application paths. The test environment selects Matplotlib's non-interactive Agg backend through `tests/conftest.py`, so plotting tests do not depend on a working local Tk/Tcl installation. This setting is test-only and does not change the application's normal plotting backend.
 
