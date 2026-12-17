@@ -1,47 +1,283 @@
-# COCO Text-CGAN conditioning correction
+# COCO Text-to-Image Generation: GANs, CLIP and Stable Diffusion
 
-This is an additive patch for the existing COCO text-conditioned GAN project. It preserves the legacy 64x64 shape CGAN and the COCO baseline/attention model architectures.
+A modular text-to-image engineering project built around the COCO 2017 image-caption dataset. The project implements and evaluates six connected work packages: dataset auditing, CLIP text processing, conditional GAN generation, an attention-enhanced GAN, Stable Diffusion 1.5 LoRA adaptation, and a Gradio inference application.
 
-## Changes
+The repository deliberately preserves experimental outcomes, including models that did not improve on their baselines. The strongest current image-generation backend is the pretrained **Stable Diffusion 1.5 base model**. The COCO-trained LoRA remains available as an experimental comparison backend.
 
-- Adds explicit mismatched real-image/caption negative pairs to the discriminator objective.
-- Adds a deterministic, image-ID-aware caption mismatch index builder.
-- Records mismatch loss and mismatch probability in `metrics.csv`.
-- Requires training batches of at least two and drops an incomplete final batch.
-- Repeats one fixed latent vector across fixed validation prompts for a controlled prompt-sensitivity check.
-- Increments checkpoint format to version 3 so the old GroupNorm pilot checkpoints cannot be resumed accidentally.
+> **Research status:** The six implementation work packages have been developed and evaluated. The COCO GAN experiments did not achieve competitive semantic image quality, the attention variant did not outperform its baseline, and the COCO LoRA did not demonstrate an aggregate improvement over base SD 1.5. These findings are documented rather than hidden.
 
-## Files to merge
+## Project at a glance
 
-Extract this ZIP into the project root and overwrite matching files:
+| Work package | Main implementation | Outcome |
+|---|---|---|
+| 1. COCO dataset audit | Annotation validation, image integrity checks, statistics, visualizations and representative samples | Train and validation splits audited; two non-positive-height training bounding boxes documented |
+| 2. Text processing and CLIP | Caption preprocessing, CLIP tokenizer and frozen text encoder | Token embeddings have shape `(batch, 77, 512)` with finite values |
+| 3. Conditional GAN | COCO-specific text-conditioned GAN, trainer, checkpointing and evaluation | Training/inference path implemented; semantic image quality remains inadequate |
+| 4. Attention-enhanced GAN | Spatial self-attention variant with matched baseline evaluation | No demonstrated advantage over the baseline |
+| 5. SD 1.5 COCO LoRA | Low-VRAM LoRA training, adapter export, inference and paired evaluation | Adapter trained; no aggregate improvement over base SD 1.5 demonstrated |
+| 6. End-to-end application | Gradio app with base SD 1.5 and experimental COCO LoRA backends | Both generation paths integrated; SD 2.1 is not a supported UI option |
 
-- `scripts/train_coco_text_cgan.py`
-- `src/training/coco_text_cgan_trainer.py`
-- `src/training/caption_mismatch.py` (new)
-- `tests/test_coco_text_cgan.py`
-- `tests/test_coco_text_cgan_attention.py`
-- `tests/test_coco_text_cgan_experiment.py`
-- `tests/test_caption_mismatch.py` (new)
-- `docs/coco_text_cgan_conditioning_negatives.md` (new)
+## Architecture
 
-No dataset, checkpoint, model architecture source or legacy CGAN file is overwritten.
-
-## Tests
-
-```powershell
-pytest tests/test_caption_mismatch.py tests/test_coco_text_cgan.py tests/test_coco_text_cgan_attention.py tests/test_coco_text_cgan_experiment.py tests/test_coco_text_cgan_normalization.py tests/test_resumable_random_sampler.py -q
+```mermaid
+flowchart TD
+    A[COCO 2017 images and annotations] --> B[Task 1: Audit and validation]
+    B --> C[Task 2: Caption dataset and preprocessing]
+    C --> D[CLIP tokenizer and frozen text encoder]
+    D --> E[Task 3: COCO text-conditioned GAN]
+    E --> F[Task 4: Spatial self-attention GAN]
+    C --> G[Task 5: SD 1.5 COCO LoRA training]
+    H[Pretrained SD 1.5 pipeline] --> I[Task 6: Gradio application]
+    G --> J[COCO LoRA adapter]
+    J --> I
+    H --> I
+    E --> K[Evaluation and experiment outputs]
+    F --> K
+    J --> K
+    I --> L[Generated images, metadata and history]
 ```
 
-Expected: 47 passed.
+**Important distinction:** The CLIP encoder used by the COCO GAN path produces token-level embeddings shaped `(B, 77, 512)`. Stable Diffusion 1.5 uses its own tokenizer and text encoder, with its own model-specific embedding contract. The two text paths are not interchangeable.
 
-## Start fresh pilot runs
+## Repository layout
 
-Old GroupNorm pilot checkpoints use checkpoint format version 2. This update uses version 3 and must start with new run names.
-
-```powershell
-python scripts/train_coco_text_cgan.py --architecture baseline --run-name coco_baseline_mismatch_seed42 --max-steps 1000 --batch-size 2 --base-channels 16 --seed 42 --device auto
-
-python scripts/train_coco_text_cgan.py --architecture attention --run-name coco_attention_mismatch_seed42 --max-steps 1000 --batch-size 2 --base-channels 16 --seed 42 --device auto
+```text
+.
+├── app/
+│   └── gradio_app.py
+├── configs/
+│   ├── base.yaml
+│   ├── coco_caption.yaml
+│   ├── sd_baseline.yaml
+│   └── sd15_coco_lora.yaml
+├── data/
+│   └── README.md
+├── docs/
+│   ├── task1_coco_audit.md
+│   ├── coco_caption_pipeline.md
+│   ├── coco_clip_integration_smoke_test.md
+│   ├── coco_text_cgan_*.md
+│   ├── coco_text_gan_v2_design.md
+│   ├── sd15_coco_lora_implementation_notes.md
+│   ├── task6_lora_integration.md
+│   └── legacy/
+├── evaluation_results/
+├── scripts/
+│   ├── audit_coco_dataset.py
+│   ├── smoke_test_*.py
+│   ├── train_*.py
+│   ├── evaluate_*.py
+│   └── generate_*.py
+├── src/
+│   ├── data/
+│   ├── evaluation/
+│   ├── inference/
+│   ├── models/
+│   ├── text/
+│   ├── training/
+│   └── utils/
+└── tests/
 ```
 
-Start with batch size 2 on the 4 GB RTX 3050 and verify peak allocated CUDA memory from the script output. This is a pilot for text/image alignment and early learning dynamics, not a full epoch.
+Large datasets, trained checkpoints, model caches and run outputs are stored outside the repository. The checked-in `evaluation_results/` directory contains selected earlier shape-CGAN evaluation artifacts; not every experiment output is committed.
+
+For local COCO directory layout, acquisition caveats and audit commands, see the [data directory guide](data/README.md).
+
+## Environment setup
+
+The project was developed on Windows with Python 3.10 and an NVIDIA RTX 3050 Laptop GPU with 4 GB VRAM. CPU execution is supported by several components, but diffusion generation and model training are substantially slower without CUDA.
+
+Create and activate a virtual environment:
+
+```powershell
+py -3.10 -m venv venv
+.\venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+```
+
+Install a PyTorch build that matches the machine's CUDA driver/runtime using the official PyTorch installation selector. PyTorch is intentionally not pinned in `requirements.txt`, because CPU and CUDA builds differ by machine.
+
+Then install the project dependencies:
+
+```powershell
+pip install -r requirements.txt
+pip install -r requirements-sd-lora.txt
+pip install -e .
+```
+
+Verify the environment:
+
+```powershell
+python -c "import torch; print('PyTorch:', torch.__version__); print('CUDA:', torch.cuda.is_available()); print(torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CPU only')"
+python -m pytest tests/ -q
+```
+
+The requirements files specify minimum versions rather than a fully locked environment. For strict reproduction, capture the actual environment with `pip freeze` and record the PyTorch/CUDA build and GPU model.
+
+## Dataset setup
+
+The COCO 2017 dataset is not included in this repository. Download the COCO 2017 images and annotations separately and update `configs/coco_caption.yaml`.
+
+The current Windows configuration expects paths similar to:
+
+```yaml
+coco:
+  annotation_dir: "%USERPROFILE%/fiftyone/coco-2017/raw"
+  train_image_dir: "D:/datasets/coco-2017/train2017"
+  validation_image_dir: "%USERPROFILE%/fiftyone/coco-2017/validation/data"
+  image_size: 256
+  image_range: zero_one
+  text_model_name: openai/clip-vit-base-patch32
+  batch_size: 4
+  num_workers: 0
+  pin_memory: false
+  max_caption_length: 77
+```
+
+Change the paths to match the local installation. `num_workers: 0` is deliberate for the Windows memory-constrained workflow; increase it only after benchmarking.
+
+### Task 1: Audit COCO
+
+Audit the validation split:
+
+```powershell
+python scripts/audit_coco_dataset.py
+```
+
+Audit the training split with explicit paths:
+
+```powershell
+python scripts/audit_coco_dataset.py `
+  --split train `
+  --data-root "$env:USERPROFILE\fiftyone\coco-2017\raw" `
+  --instances "$env:USERPROFILE\fiftyone\coco-2017\raw\instances_train2017.json" `
+  --captions "$env:USERPROFILE\fiftyone\coco-2017\raw\captions_train2017.json" `
+  --images "D:\datasets\coco-2017\train2017"
+```
+
+A limited image scan or a run that skips decoding is diagnostic, not a complete passing audit. See [Task 1 audit notes](docs/task1_coco_audit.md).
+
+### Task 2: Validate CLIP text processing
+
+```powershell
+python scripts/smoke_test_coco_text_encoder.py --split both --device auto
+```
+
+Expected token IDs and attention masks: `(batch_size, 77)`. Expected frozen CLIP token embeddings: `(batch_size, 77, 512)`.
+
+See [COCO/CLIP smoke test](docs/coco_clip_integration_smoke_test.md).
+
+### Tasks 3 and 4: Train/evaluate the COCO GAN variants
+
+The V1 trainer supports `baseline` and `attention` architectures:
+
+```powershell
+python scripts/train_coco_text_cgan.py --architecture baseline --run-name baseline-pilot --max-steps 1000 --batch-size 2 --base-channels 16 --seed 42 --device auto
+python scripts/train_coco_text_cgan.py --architecture attention --run-name attention-pilot --max-steps 1000 --batch-size 2 --base-channels 16 --seed 42 --device auto
+```
+
+The V2 trainer requires the architecture and run name:
+
+```powershell
+python scripts/train_coco_text_gan_v2.py --architecture baseline --run-name v2-baseline --max-steps 10000 --batch-size 2 --base-channels 16 --seed 42 --device auto
+python scripts/train_coco_text_gan_v2.py --architecture attention --run-name v2-attention --max-steps 10000 --batch-size 2 --base-channels 16 --seed 42 --device auto
+```
+
+These are example commands, not recommendations to retrain the frozen final experiments. Existing run outputs and checkpoints are stored outside Git. On a 4 GB GPU, use conservative batch/channel settings and verify memory before increasing them.
+
+The GAN work uses spatial self-attention in feature maps. It is not CLIP-token cross-attention. Refer to [Task 3 integration](docs/coco_text_cgan_integration.md), [GAN training](docs/coco_text_cgan_training.md), [Task 4 attention design](docs/coco_text_cgan_attention.md), and [V2 design](docs/coco_text_gan_v2_design.md).
+
+### Task 5: Train, generate and evaluate the SD 1.5 COCO LoRA
+
+Training command:
+
+```powershell
+python scripts/train_sd15_coco_lora.py --config configs/sd15_coco_lora.yaml
+```
+
+The committed config uses a bounded COCO subset and low-VRAM settings. The final reported run used 5,000 image-caption pairs, 256-pixel training resolution, batch size 1, rank 4, alpha 4 and 2,000 training steps.
+
+Generate with an existing adapter:
+
+```powershell
+python scripts/generate_sd15_coco_lora.py `
+  --adapter-dir "$HOME\sd_lora_runs\sd15_coco_lora\adapter" `
+  --prompt "a brown dog running through a grassy field" `
+  --seed 42
+```
+
+Run the paired evaluation:
+
+```powershell
+python scripts/evaluate_sd15_coco_lora.py `
+  --adapter-dir "$HOME\sd_lora_runs\sd15_coco_lora\adapter"
+```
+
+See the [Task 5 LoRA implementation notes](docs/sd15_coco_lora_implementation_notes.md) and the detailed [SD 1.5 COCO LoRA guide](SD15_COCO_LORA_README.md).
+
+### Task 6: Run the Gradio application
+
+The supported backends are:
+
+1. **Stable Diffusion 1.5 (Recommended)**, the unmodified pretrained base model.
+2. **Stable Diffusion 1.5 + COCO LoRA (Experimental)**, which loads the separately trained adapter.
+
+SD 2.1 is not offered by the current application.
+
+Set the adapter directory before importing/starting the application:
+
+```powershell
+$env:SD15_COCO_LORA_ADAPTER_DIR = "$HOME\sd_lora_runs\sd15_coco_lora\adapter"
+python -m app.gradio_app
+```
+
+The app uses a single shared pipeline, releases the previous backend before switching, serializes model/generation work, bounds the Gradio queue, and does not enable public sharing by default. The LoRA backend fails visibly when the adapter directory or weights are unavailable.
+
+For the 4 GB RTX 3050, use 512×512 images, moderate inference steps, and one generation at a time. Sequential CPU offloading reduces GPU memory pressure at the cost of speed. See [Task 6 integration notes](docs/task6_lora_integration.md).
+
+## Evaluation summary
+
+The following are the recorded project results, not universal claims about these model families.
+
+| Experiment | Recorded result | Interpretation |
+|---|---:|---|
+| COCO Text-GAN V2 baseline | Mean CLIP cosine 0.22475 | Experimental baseline |
+| COCO Text-GAN V2 attention | Mean CLIP cosine 0.2016375 | Lower than baseline; attention benefit not demonstrated |
+| Base SD 1.5 | Mean CLIP cosine 0.3142789351 | Better aggregate score in the paired evaluation |
+| SD 1.5 + COCO LoRA | Mean CLIP cosine 0.3100747857 | 0.0042041494 lower than base; no overall improvement demonstrated |
+
+The LoRA comparison used 8 prompts × 4 seeds per model, 25 inference steps, 512×512 resolution and guidance scale 7.5, producing 32 images per model. Four prompts favoured LoRA and four favoured base SD 1.5. CLIP similarity is an alignment proxy, not a complete measure of perceptual quality, realism, diversity, object count or compositional correctness. The sample is small and the score difference should not be overstated.
+
+## Testing
+
+The finalization regression run was completed on **17 December 2026** in the project's Windows Python 3.10 virtual environment:
+
+```text
+pytest -q
+332 passed in 39.55s
+```
+
+The suite includes unit tests, configuration checks and mocked integration tests for the Gradio/base/LoRA application paths. The test environment selects Matplotlib's non-interactive Agg backend through `tests/conftest.py`, so plotting tests do not depend on a working local Tk/Tcl installation. This setting is test-only and does not change the application's normal plotting backend.
+
+A green unit-test suite does not replace a full COCO dataset audit, GPU inference checks, or evaluation of generated-image quality. Record the Python, PyTorch, CUDA and GPU versions when reproducing the target-machine run.
+
+## Reproducibility and limitations
+
+- The COCO dataset and model weights are not redistributed in this repository.
+- The exact model revision should be pinned for future reproducibility; a `null` revision uses the current model repository revision.
+- CUDA/PyTorch versions and GPU kernels may prevent bit-for-bit reproduction across machines.
+- The GAN results demonstrate implementation and experimentation, not production-quality image generation.
+- The attention GAN did not outperform its matched baseline in the recorded eight-prompt evaluation.
+- The COCO LoRA did not demonstrate an aggregate improvement over base SD 1.5 in the recorded evaluation.
+- Generated images, run directories, checkpoints and adapter files should remain outside Git.
+- The app's GAN experiments remain in the report and training/evaluation scripts rather than the live model selector because their semantic generation quality is inadequate.
+
+## Next development phase
+
+After the Version 1.0 baseline is frozen and the final release checks pass, the proposed extensions are:
+
+1. A six-task showcase runner that checks data/model artifacts, runs bounded smoke demonstrations and produces a consolidated report/gallery.
+2. A Model Comparison Lab for repeatable fixed-seed backend comparisons, prompt history, image review and experiment export.
+3. A controlled LoRA V2 investigation based on a specific diagnosis, not blind increases to rank or training steps.
+
+These are post-release extensions. They should be developed on separate branches and must not overwrite the recorded Version 1.0 checkpoints or results.

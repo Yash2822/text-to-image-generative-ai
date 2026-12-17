@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import gc
 import math
+import os
 import threading
+from pathlib import Path
 from typing import Optional
 
 import gradio as gr
@@ -19,14 +21,20 @@ from src.inference.diffusion_pipeline import (
     SCHEDULER_INFO,
     StableDiffusionGenerator,
 )
+from src.inference.sd_lora_pipeline import StableDiffusionLoRAGenerator
 from src.utils.config import InferenceConfig, load_config
 from src.utils.logging import get_logger
 
 logger = get_logger(__name__)
 
+SD15_MODEL_ID = "stable-diffusion-v1-5/stable-diffusion-v1-5"
+LORA_MODEL_CHOICE = "Stable Diffusion 1.5 + COCO LoRA (Experimental)"
+DEFAULT_LORA_ADAPTER_DIR = (
+    os.environ.get("SD15_COCO_LORA_ADAPTER_DIR", "").strip()
+    or str(Path.home() / "sd_lora_runs" / "sd15_coco_lora" / "adapter")
+)
 MODEL_CHOICES = {
-    "Stable Diffusion 1.5 (Recommended)": "runwayml/stable-diffusion-v1-5",
-    "Stable Diffusion 2.1": "stabilityai/stable-diffusion-2-1",
+    "Stable Diffusion 1.5 (Recommended)": SD15_MODEL_ID,
 }
 DEVICE_CHOICES = {
     "Auto (Recommended)": "auto",
@@ -43,8 +51,11 @@ class StableDiffusionUI:
 
     def __init__(self, base_config: InferenceConfig | None = None):
         self.base_config = base_config or InferenceConfig()
-        self.generator: Optional[StableDiffusionGenerator] = None
+        self.generator: Optional[
+            StableDiffusionGenerator | StableDiffusionLoRAGenerator
+        ] = None
         self._active_config_key: tuple[str, str] | None = None
+        self._active_backend: str | None = None
         self._model_lock = threading.RLock()
 
     @staticmethod
@@ -58,6 +69,7 @@ class StableDiffusionUI:
         old_generator = self.generator
         self.generator = None
         self._active_config_key = None
+        self._active_backend = None
 
         if old_generator is not None:
             del old_generator
@@ -68,46 +80,83 @@ class StableDiffusionUI:
         self,
         model_choice: str,
         device_choice: str,
+        adapter_dir: str | None = None,
     ) -> str:
-        """Load a selected model, avoiding redundant reloads."""
-        if model_choice not in MODEL_CHOICES:
-            return f"Initialization failed: unsupported model choice {model_choice!r}."
-
+        """Load one selected backend, failing visibly when a LoRA is unavailable."""
         if device_choice not in DEVICE_CHOICES:
             return f"Initialization failed: unsupported device choice {device_choice!r}."
 
-        model_id = MODEL_CHOICES[model_choice]
+        if model_choice == LORA_MODEL_CHOICE:
+            backend = "lora"
+            model_id = SD15_MODEL_ID
+            raw_adapter_dir = (
+                adapter_dir.strip()
+                if isinstance(adapter_dir, str) and adapter_dir.strip()
+                else DEFAULT_LORA_ADAPTER_DIR
+            )
+            resolved_adapter_dir = Path(
+                os.path.expandvars(os.path.expanduser(raw_adapter_dir))
+            ).resolve()
+            if not resolved_adapter_dir.is_dir():
+                # The dropdown now requests LoRA. Do not leave a previously
+                # loaded base model active under a failed LoRA selection.
+                with self._model_lock:
+                    self._unload_generator()
+                return (
+                    "Initialization failed: COCO LoRA adapter directory does not exist: "
+                    f"{resolved_adapter_dir}"
+                )
+            config_identity = f"lora::{model_id}::{resolved_adapter_dir}"
+        elif model_choice in MODEL_CHOICES:
+            backend = "base"
+            model_id = MODEL_CHOICES[model_choice]
+            resolved_adapter_dir = None
+            config_identity = model_id
+        else:
+            return f"Initialization failed: unsupported model choice {model_choice!r}."
+
         device = DEVICE_CHOICES[device_choice]
-        config_key = (model_id, device)
+        config_key = (config_identity, device)
 
         with self._model_lock:
             if self.generator is not None and self._active_config_key == config_key:
                 return (
-                    f"Model is already initialized.\n"
-                    f"Model: {model_id}\nDevice: {device}"
+                    "Model is already initialized.\n"
+                    f"Backend: {backend}\nModel: {model_id}\nDevice: {device}"
                 )
 
-            # The 4 GB target GPU and host RAM are both constrained. Unload
-            # the old pipeline before loading another model to avoid holding
-            # two complete sets of model weights simultaneously.
+            # Only one full pipeline is resident at a time. This is important
+            # for the 4 GB target GPU: release the old backend before loading.
             self._unload_generator()
 
-            config = InferenceConfig(
-                pretrained_model_id=model_id,
-                device=device,
-                default_scheduler=self.base_config.default_scheduler,
-                output_dir=self.base_config.output_dir,
-            )
-
             try:
-                generator = StableDiffusionGenerator(config=config)
+                if backend == "lora":
+                    generator = StableDiffusionLoRAGenerator(
+                        pretrained_model_id=model_id,
+                        adapter_dir=resolved_adapter_dir,
+                        device=device,
+                        default_scheduler=self.base_config.default_scheduler,
+                        output_dir=self.base_config.output_dir,
+                    )
+                else:
+                    config = InferenceConfig(
+                        pretrained_model_id=model_id,
+                        device=device,
+                        default_scheduler=self.base_config.default_scheduler,
+                        output_dir=self.base_config.output_dir,
+                    )
+                    generator = StableDiffusionGenerator(config=config)
+
                 self.generator = generator
                 self._active_config_key = config_key
+                self._active_backend = backend
                 memory_info = generator.get_memory_usage()
 
                 return (
                     "Model loaded successfully.\n"
+                    f"Backend: {backend}\n"
                     f"Model: {model_id}\n"
+                    f"Adapter: {resolved_adapter_dir or 'not used'}\n"
                     f"Device: {generator.device}\n"
                     f"Offload strategy: {generator.offload_strategy}\n"
                     f"Memory information: {memory_info}"
@@ -115,6 +164,7 @@ class StableDiffusionUI:
             except Exception as exc:
                 self.generator = None
                 self._active_config_key = None
+                self._active_backend = None
                 self._release_cuda_cache()
                 logger.exception("Model initialization failed")
                 return f"Initialization failed: {exc}"
@@ -150,12 +200,23 @@ class StableDiffusionUI:
         return resolved
 
     @staticmethod
+    def _resolve_lora_scale(value: int | float) -> float:
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise ValueError("LoRA strength must be a number.")
+        resolved = float(value)
+        if not math.isfinite(resolved) or not 0.0 <= resolved <= 2.0:
+            raise ValueError("LoRA strength must be between 0.0 and 2.0.")
+        return resolved
+
+    @staticmethod
     def _format_generation_info(metadata: dict) -> str:
         prompt = metadata.get("prompt", "")
         prompt_preview = prompt[:100] + ("..." if len(prompt) > 100 else "")
         return (
             "Generation complete.\n\n"
             f"Model: {metadata.get('model_id', 'Unknown')}\n"
+            f"Backend: {metadata.get('backend', 'base')}\n"
+            f"LoRA strength: {metadata.get('lora_scale', 'not applicable')}\n"
             f"Prompt: {prompt_preview}\n"
             f"Size: {metadata.get('width')} x {metadata.get('height')}\n"
             f"Steps: {metadata.get('steps')}\n"
@@ -179,6 +240,7 @@ class StableDiffusionUI:
         seed: int | float,
         save_image: bool,
         history: GalleryItems | None = None,
+        lora_scale: int | float = 1.0,
     ) -> tuple[Image.Image | None, str, str, GalleryItems, GalleryItems]:
         """Generate an image and update the calling session's gallery history."""
         history_items: GalleryItems = list(history or [])
@@ -199,16 +261,23 @@ class StableDiffusionUI:
                 resolved_height = self._resolve_integer_parameter(height, "Height")
                 resolved_steps = self._resolve_integer_parameter(steps, "Inference steps")
 
-                image, metadata = self.generator.generate_image(
-                    prompt=prompt,
-                    negative_prompt=negative_prompt,
-                    width=resolved_width,
-                    height=resolved_height,
-                    num_inference_steps=resolved_steps,
-                    guidance_scale=float(guidance),
-                    scheduler=scheduler,
-                    seed=resolved_seed,
-                )
+                generation_kwargs = {
+                    "prompt": prompt,
+                    "negative_prompt": negative_prompt,
+                    "width": resolved_width,
+                    "height": resolved_height,
+                    "num_inference_steps": resolved_steps,
+                    "guidance_scale": float(guidance),
+                    "scheduler": scheduler,
+                    "seed": resolved_seed,
+                }
+                if self._active_backend == "lora":
+                    generation_kwargs["lora_scale"] = self._resolve_lora_scale(
+                        lora_scale
+                    )
+
+                image, metadata = self.generator.generate_image(**generation_kwargs)
+                metadata.setdefault("backend", self._active_backend or "base")
 
                 info_text = self._format_generation_info(metadata)
                 saved_path = ""
@@ -313,9 +382,14 @@ class StableDiffusionUI:
             with gr.Row():
                 with gr.Column():
                     model_choice = gr.Dropdown(
-                        choices=list(MODEL_CHOICES),
-                        value=list(MODEL_CHOICES)[0],
-                        label="Model",
+                        choices=list(MODEL_CHOICES) + [LORA_MODEL_CHOICE],
+                        value="Stable Diffusion 1.5 (Recommended)",
+                        label="Model / Backend",
+                    )
+                    adapter_dir = gr.Textbox(
+                        value=DEFAULT_LORA_ADAPTER_DIR,
+                        label="COCO LoRA Adapter Directory (LoRA backend only)",
+                        info="The adapter is loaded only when the experimental LoRA backend is selected.",
                     )
                     device_choice = gr.Dropdown(
                         choices=list(DEVICE_CHOICES),
@@ -372,6 +446,13 @@ class StableDiffusionUI:
                     interactive=False,
                     lines=2,
                 )
+                lora_scale = gr.Slider(
+                    0.0,
+                    2.0,
+                    value=1.0,
+                    step=0.1,
+                    label="COCO LoRA Strength (experimental backend only)",
+                )
                 with gr.Row():
                     seed = gr.Number(
                         value=-1,
@@ -407,7 +488,7 @@ class StableDiffusionUI:
 
             init_btn.click(
                 fn=self.initialize_generator,
-                inputs=[model_choice, device_choice],
+                inputs=[model_choice, device_choice, adapter_dir],
                 outputs=init_status,
                 concurrency_limit=1,
                 concurrency_id="model-and-generation",
@@ -425,6 +506,7 @@ class StableDiffusionUI:
                     seed,
                     save_image_checkbox,
                     history_state,
+                    lora_scale,
                 ],
                 outputs=[
                     output_image,
@@ -460,7 +542,7 @@ def main() -> None:
     config = load_config("configs/sd_baseline.yaml")
     ui = StableDiffusionUI(base_config=config.inference)
     interface = ui.create_interface()
-    interface.queue(default_concurrency_limit=1).launch(
+    interface.queue(max_size=2, default_concurrency_limit=1).launch(
         theme=gr.themes.Soft()
     )
 

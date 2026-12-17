@@ -74,6 +74,16 @@ def ui_with_fake_generator(monkeypatch):
     return ui
 
 
+def test_sd21_is_not_exposed_as_a_supported_backend():
+    visible_choices = list(app.MODEL_CHOICES) + [app.LORA_MODEL_CHOICE]
+
+    assert visible_choices == [
+        "Stable Diffusion 1.5 (Recommended)",
+        "Stable Diffusion 1.5 + COCO LoRA (Experimental)",
+    ]
+    assert "Stable Diffusion 2.1" not in visible_choices
+
+
 def test_initialize_generator_loads_selected_model(ui_with_fake_generator):
     ui = ui_with_fake_generator
 
@@ -85,7 +95,7 @@ def test_initialize_generator_loads_selected_model(ui_with_fake_generator):
     assert "Model loaded successfully" in status
     assert ui.generator is not None
     assert ui._active_config_key == (
-        "runwayml/stable-diffusion-v1-5",
+        "stable-diffusion-v1-5/stable-diffusion-v1-5",
         "auto",
     )
     assert len(FakeGenerator.instances) == 1
@@ -118,7 +128,7 @@ def test_initialize_different_configuration_replaces_generator(
     old_generator = ui.generator
 
     status = ui.initialize_generator(
-        "Stable Diffusion 2.1",
+        "Stable Diffusion 1.5 (Recommended)",
         "CPU (Slower)",
     )
 
@@ -126,7 +136,7 @@ def test_initialize_different_configuration_replaces_generator(
     assert len(FakeGenerator.instances) == 2
     assert ui.generator is not old_generator
     assert ui._active_config_key == (
-        "stabilityai/stable-diffusion-2-1",
+        app.SD15_MODEL_ID,
         "cpu",
     )
 
@@ -135,6 +145,7 @@ def test_initialize_different_configuration_replaces_generator(
     "model_choice,device_choice",
     [
         ("Unknown model", "Auto (Recommended)"),
+        ("Stable Diffusion 2.1", "CPU (Slower)"),
         ("Stable Diffusion 1.5 (Recommended)", "Unknown device"),
     ],
 )

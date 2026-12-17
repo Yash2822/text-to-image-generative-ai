@@ -5,7 +5,7 @@ The project's separate CLIP text encoder remains an independent component.
 CUDA execution uses sequential CPU offloading for low-VRAM devices.
 """
 from __future__ import annotations
-
+from uuid import uuid4
 import gc
 import math
 import os
@@ -356,18 +356,41 @@ class StableDiffusionGenerator:
         metadata: dict,
         output_dir: str | None = None,
     ) -> str:
+        """Save an image and metadata using a collision-safe unique filename."""
         output_dir = output_dir or self.config.output_dir
         os.makedirs(output_dir, exist_ok=True)
 
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
-        filename = (
-            f"sd_gen_{timestamp}_s{metadata['seed']}_"
-            f"{metadata['width']}x{metadata['height']}.png"
-        )
-        filepath = os.path.join(output_dir, filename)
-        image.save(filepath, format="PNG")
 
-        metadata_file = filepath.replace(".png", "_metadata.txt")
+        # Reserve a unique path atomically. This avoids collisions even when
+        # consecutive calls receive identical timestamps on Windows.
+        while True:
+            unique_id = uuid4().hex
+            filename = (
+                f"sd_gen_{timestamp}_{unique_id}_"
+                f"s{metadata['seed']}_"
+                f"{metadata['width']}x{metadata['height']}.png"
+            )
+            filepath = os.path.join(output_dir, filename)
+
+            try:
+                with open(filepath, "xb"):
+                    pass
+                break
+            except FileExistsError:
+                continue
+
+        try:
+            image.save(filepath, format="PNG")
+        except Exception:
+            try:
+                os.remove(filepath)
+            except FileNotFoundError:
+                pass
+            raise
+
+        metadata_file = os.path.splitext(filepath)[0] + "_metadata.txt"
+
         with open(metadata_file, "w", encoding="utf-8") as file:
             file.write("Stable Diffusion Generation Metadata\n")
             file.write("=" * 40 + "\n")

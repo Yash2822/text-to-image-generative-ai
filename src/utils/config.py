@@ -141,7 +141,7 @@ class InferenceConfig:
     inference on (and later fine-tune in Task 5).
     """
 
-    pretrained_model_id: str = "runwayml/stable-diffusion-v1-5"
+    pretrained_model_id: str = "stable-diffusion-v1-5/stable-diffusion-v1-5"
     device: str = "auto"  # "auto" | "cuda" | "cpu"
     default_scheduler: str = "euler_a"
     output_dir: str = "outputs"

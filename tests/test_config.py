@@ -35,3 +35,10 @@ def test_unknown_key_raises():
         bad_path.write_text(bad_yaml)
         with pytest.raises(ValueError):
             load_config(bad_path)
+
+
+def test_sd_baseline_config_uses_current_stable_diffusion_15_model_id():
+    config = load_config("configs/sd_baseline.yaml")
+    expected_model_id = "stable-diffusion-v1-5/stable-diffusion-v1-5"
+
+    assert config.inference.pretrained_model_id == expected_model_id
