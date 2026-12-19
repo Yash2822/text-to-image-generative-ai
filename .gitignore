@@ -1,44 +1,75 @@
 # Virtual environments
 venv/
 .venv/
+env/
 
 # Python
 __pycache__/
 *.py[cod]
-.pytest_cache/
 *.egg-info/
+.pytest_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
 build/
 dist/
 
-# IDE / OS
+# IDE and operating system
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
 
-# Environment / secrets
+# Secrets
 .env
 .env.*
 *.key
+*.pem
 
-# ML data
+# Local backups and temporary files
+*.bak
+*.tmp
+*.swp
+*.swo
+*_audit.zip
+*_patch.zip
+*_update.zip
+
+# Logs and experiment tracking
+*.log
+logs/
+wandb/
+lightning_logs/
+tensorboard/
+mlruns/
+
+# Raw and processed datasets
 data/raw/*
-data/processed/*
 !data/raw/.gitkeep
+data/processed/*
 !data/processed/.gitkeep
 
 # Generated outputs
 outputs/*
 !outputs/.gitkeep
 
-# Experiments and checkpoints
+# Local checkpoints and experiments
+checkpoints/*
+!checkpoints/.gitkeep
 experiments/*
 !experiments/.gitkeep
+runs/
+
+# Model weights
 *.ckpt
 *.pth
 *.pt
 *.safetensors
 
-# Hugging Face / model caches
+# Hugging Face and model caches
 .cache/
 huggingface/
+
+# Notebook cache
+notebooks/.ipynb_checkpoints/

@@ -1,0 +1,103 @@
+{
+    "experiment": "CGAN conditional sensitivity",
+    "device": "cuda",
+    "classifier_checkpoint": "checkpoints\\shape_classifier_best.pt",
+    "latent_seed": 42,
+    "samples_per_condition": 500,
+    "class_names": [
+        "circle",
+        "square",
+        "triangle"
+    ],
+    "mask_threshold": 0.5,
+    "results": {
+        "Batch 2": {
+            "pairwise_pixel_and_geometry_metrics": {
+                "circle_vs_square": {
+                    "mean_pixel_mae": 0.07775918394327164,
+                    "mean_binary_mask_iou": 0.5826610421571569,
+                    "mean_foreground_area_difference": 0.05603271484375,
+                    "mean_changed_pixel_fraction": 0.08193603515625
+                },
+                "circle_vs_triangle": {
+                    "mean_pixel_mae": 0.12590529024600983,
+                    "mean_binary_mask_iou": 0.20152064387526844,
+                    "mean_foreground_area_difference": 0.11041845703125,
+                    "mean_changed_pixel_fraction": 0.1293505859375
+                },
+                "square_vs_triangle": {
+                    "mean_pixel_mae": 0.18189428746700287,
+                    "mean_binary_mask_iou": 0.13754234740532756,
+                    "mean_foreground_area_difference": 0.1638095703125,
+                    "mean_changed_pixel_fraction": 0.18619140625
+                }
+            },
+            "classifier_metrics": {
+                "circle": {
+                    "intended_class_accuracy": 0.14,
+                    "mean_intended_class_probability": 0.17074985802173615,
+                    "mean_predicted_class_confidence": 0.9012282490730286
+                },
+                "square": {
+                    "intended_class_accuracy": 0.676,
+                    "mean_intended_class_probability": 0.6677387952804565,
+                    "mean_predicted_class_confidence": 0.9622303247451782
+                },
+                "triangle": {
+                    "intended_class_accuracy": 0.782,
+                    "mean_intended_class_probability": 0.7853865027427673,
+                    "mean_predicted_class_confidence": 0.9756667613983154
+                }
+            },
+            "classifier_prediction_change_rate": {
+                "circle_vs_square": 0.434,
+                "circle_vs_triangle": 0.78,
+                "square_vs_triangle": 0.556
+            }
+        },
+        "Batch 2.1": {
+            "pairwise_pixel_and_geometry_metrics": {
+                "circle_vs_square": {
+                    "mean_pixel_mae": 0.06369201093912125,
+                    "mean_binary_mask_iou": 0.6471983571156674,
+                    "mean_foreground_area_difference": 0.04977294921875,
+                    "mean_changed_pixel_fraction": 0.06838916015625
+                },
+                "circle_vs_triangle": {
+                    "mean_pixel_mae": 0.0989406406879425,
+                    "mean_binary_mask_iou": 0.4009561015467585,
+                    "mean_foreground_area_difference": 0.0862158203125,
+                    "mean_changed_pixel_fraction": 0.1033994140625
+                },
+                "square_vs_triangle": {
+                    "mean_pixel_mae": 0.14209069311618805,
+                    "mean_binary_mask_iou": 0.3100756976692927,
+                    "mean_foreground_area_difference": 0.13020458984375,
+                    "mean_changed_pixel_fraction": 0.14642236328125
+                }
+            },
+            "classifier_metrics": {
+                "circle": {
+                    "intended_class_accuracy": 0.086,
+                    "mean_intended_class_probability": 0.10717581957578659,
+                    "mean_predicted_class_confidence": 0.9306733012199402
+                },
+                "square": {
+                    "intended_class_accuracy": 0.916,
+                    "mean_intended_class_probability": 0.899441659450531,
+                    "mean_predicted_class_confidence": 0.9676176309585571
+                },
+                "triangle": {
+                    "intended_class_accuracy": 0.564,
+                    "mean_intended_class_probability": 0.5716168284416199,
+                    "mean_predicted_class_confidence": 0.961251437664032
+                }
+            },
+            "classifier_prediction_change_rate": {
+                "circle_vs_square": 0.266,
+                "circle_vs_triangle": 0.564,
+                "square_vs_triangle": 0.594
+            }
+        }
+    }
+}

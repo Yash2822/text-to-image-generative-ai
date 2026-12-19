@@ -1,0 +1,4 @@
+# Add to the existing project environment. Keep the existing Torch/CUDA,
+# Diffusers and Transformers installation unchanged.
+peft>=0.20.0,<0.21
+accelerate>=1.1.0

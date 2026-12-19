@@ -1,0 +1,60 @@
+{
+    "checkpoint": "checkpoints\\shape_classifier_best.pt",
+    "checkpoint_epoch": 17,
+    "best_validation_loss": 0.000584390625234745,
+    "dataset_seed": 42,
+    "test_samples": 1350,
+    "test_loss": 0.0007915750908324737,
+    "test_accuracy": 0.9992592592592593,
+    "misclassified_samples": 1,
+    "classification_report": {
+        "circle": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 450.0
+        },
+        "square": {
+            "precision": 1.0,
+            "recall": 0.9977777777777778,
+            "f1-score": 0.9988876529477196,
+            "support": 450.0
+        },
+        "triangle": {
+            "precision": 0.9977827050997783,
+            "recall": 1.0,
+            "f1-score": 0.9988901220865705,
+            "support": 450.0
+        },
+        "accuracy": 0.9992592592592593,
+        "macro avg": {
+            "precision": 0.9992609016999262,
+            "recall": 0.9992592592592593,
+            "f1-score": 0.9992592583447634,
+            "support": 1350.0
+        },
+        "weighted avg": {
+            "precision": 0.9992609016999261,
+            "recall": 0.9992592592592593,
+            "f1-score": 0.9992592583447634,
+            "support": 1350.0
+        }
+    },
+    "confusion_matrix": [
+        [
+            450,
+            0,
+            0
+        ],
+        [
+            0,
+            449,
+            1
+        ],
+        [
+            0,
+            0,
+            450
+        ]
+    ]
+}

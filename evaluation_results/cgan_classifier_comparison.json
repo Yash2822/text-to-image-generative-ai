@@ -1,0 +1,172 @@
+{
+    "experiment": "Independent classifier evaluation of CGAN checkpoints",
+    "device": "cuda",
+    "classifier_checkpoint": "checkpoints\\shape_classifier_best.pt",
+    "latent_seed": 42,
+    "samples_per_class": 500,
+    "total_samples_per_generator": 1500,
+    "class_names": [
+        "circle",
+        "square",
+        "triangle"
+    ],
+    "results": {
+        "Batch 2": {
+            "overall_accuracy": 0.528,
+            "overall_mean_intended_class_probability": 0.5344768385061994,
+            "overall_mean_predicted_class_confidence": 0.9463778589566548,
+            "classification_report": {
+                "circle": {
+                    "precision": 0.9333333333333333,
+                    "recall": 0.14,
+                    "f1-score": 0.24347826086956523,
+                    "support": 500.0
+                },
+                "square": {
+                    "precision": 0.386977886977887,
+                    "recall": 0.63,
+                    "f1-score": 0.4794520547945205,
+                    "support": 500.0
+                },
+                "triangle": {
+                    "precision": 0.6661211129296236,
+                    "recall": 0.814,
+                    "f1-score": 0.7326732673267327,
+                    "support": 500.0
+                },
+                "accuracy": 0.528,
+                "macro avg": {
+                    "precision": 0.6621441110802814,
+                    "recall": 0.528,
+                    "f1-score": 0.48520119433027276,
+                    "support": 1500.0
+                },
+                "weighted avg": {
+                    "precision": 0.6621441110802813,
+                    "recall": 0.528,
+                    "f1-score": 0.48520119433027276,
+                    "support": 1500.0
+                }
+            },
+            "confusion_matrix": [
+                [
+                    70,
+                    407,
+                    23
+                ],
+                [
+                    4,
+                    315,
+                    181
+                ],
+                [
+                    1,
+                    92,
+                    407
+                ]
+            ],
+            "per_class": {
+                "circle": {
+                    "intended_class_accuracy": 0.14,
+                    "mean_intended_class_probability": 0.17075020263798074,
+                    "mean_predicted_class_confidence": 0.9012287206649781,
+                    "samples": 500
+                },
+                "square": {
+                    "intended_class_accuracy": 0.63,
+                    "mean_intended_class_probability": 0.6283228433979287,
+                    "mean_predicted_class_confidence": 0.962996279835701,
+                    "samples": 500
+                },
+                "triangle": {
+                    "intended_class_accuracy": 0.814,
+                    "mean_intended_class_probability": 0.8043574694826889,
+                    "mean_predicted_class_confidence": 0.9749085763692856,
+                    "samples": 500
+                }
+            },
+            "samples_evaluated": 1500
+        },
+        "Batch 2.1": {
+            "overall_accuracy": 0.528,
+            "overall_mean_intended_class_probability": 0.5298405403448281,
+            "overall_mean_predicted_class_confidence": 0.9509592177073161,
+            "classification_report": {
+                "circle": {
+                    "precision": 0.589041095890411,
+                    "recall": 0.086,
+                    "f1-score": 0.15008726003490402,
+                    "support": 500.0
+                },
+                "square": {
+                    "precision": 0.44232602478551003,
+                    "recall": 0.928,
+                    "f1-score": 0.5990961910910265,
+                    "support": 500.0
+                },
+                "triangle": {
+                    "precision": 0.753968253968254,
+                    "recall": 0.57,
+                    "f1-score": 0.6492027334851936,
+                    "support": 500.0
+                },
+                "accuracy": 0.528,
+                "macro avg": {
+                    "precision": 0.5951117915480583,
+                    "recall": 0.528,
+                    "f1-score": 0.46612872820370804,
+                    "support": 1500.0
+                },
+                "weighted avg": {
+                    "precision": 0.5951117915480583,
+                    "recall": 0.528,
+                    "f1-score": 0.4661287282037081,
+                    "support": 1500.0
+                }
+            },
+            "confusion_matrix": [
+                [
+                    43,
+                    381,
+                    76
+                ],
+                [
+                    19,
+                    464,
+                    17
+                ],
+                [
+                    11,
+                    204,
+                    285
+                ]
+            ],
+            "per_class": {
+                "circle": {
+                    "intended_class_accuracy": 0.086,
+                    "mean_intended_class_probability": 0.10717611682058881,
+                    "mean_predicted_class_confidence": 0.9306732369661331,
+                    "samples": 500
+                },
+                "square": {
+                    "intended_class_accuracy": 0.928,
+                    "mean_intended_class_probability": 0.9162037931341379,
+                    "mean_predicted_class_confidence": 0.9643846423625946,
+                    "samples": 500
+                },
+                "triangle": {
+                    "intended_class_accuracy": 0.57,
+                    "mean_intended_class_probability": 0.5661417110797576,
+                    "mean_predicted_class_confidence": 0.9578197737932205,
+                    "samples": 500
+                }
+            },
+            "samples_evaluated": 1500
+        }
+    },
+    "comparison": {
+        "batch2_accuracy": 0.528,
+        "batch21_accuracy": 0.528,
+        "batch21_minus_batch2_accuracy": 0.0
+    }
+}

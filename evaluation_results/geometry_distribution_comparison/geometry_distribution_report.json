@@ -1,0 +1,235 @@
+{
+    "experiment": "Real versus generated geometric distributions",
+    "device": "cuda",
+    "dataset_seed": 42,
+    "latent_seed": 42,
+    "samples_per_class": 500,
+    "image_size": 64,
+    "features": [
+        "foreground_area_ratio",
+        "bounding_box_aspect_ratio",
+        "compactness"
+    ],
+    "results": {
+        "Batch 2": {
+            "circle": {
+                "distribution_metrics": {
+                    "foreground_area_ratio": {
+                        "real_mean": 0.163568359375,
+                        "generated_mean": 0.14571142578125,
+                        "real_std": 0.080478944382314,
+                        "generated_std": 0.07237241636121787,
+                        "absolute_mean_difference": 0.017856933593750013,
+                        "standardized_mean_difference": -0.23332305077740612,
+                        "std_ratio": 0.8992714419490123
+                    },
+                    "bounding_box_aspect_ratio": {
+                        "real_mean": 1.0,
+                        "generated_mean": 0.9176819046884662,
+                        "real_std": 0.0,
+                        "generated_std": 0.0998021360562733,
+                        "absolute_mean_difference": 0.08231809531153378,
+                        "standardized_mean_difference": -1.166461675255643,
+                        "std_ratio": 9980213.60562733
+                    },
+                    "compactness": {
+                        "real_mean": 0.5687386904432092,
+                        "generated_mean": 0.5322711056251958,
+                        "real_std": 0.01383703220101868,
+                        "generated_std": 0.0880323904658244,
+                        "absolute_mean_difference": 0.03646758481801349,
+                        "standardized_mean_difference": -0.5787351805257396,
+                        "std_ratio": 6.362086116945183
+                    }
+                },
+                "nearest_real_class_centroid_consistency": {
+                    "circle": 0.43,
+                    "square": 0.096,
+                    "triangle": 0.474
+                }
+            },
+            "square": {
+                "distribution_metrics": {
+                    "foreground_area_ratio": {
+                        "real_mean": 0.203396484375,
+                        "generated_mean": 0.19921533203125,
+                        "real_std": 0.10193978158910569,
+                        "generated_std": 0.09482178416527981,
+                        "absolute_mean_difference": 0.004181152343749994,
+                        "standardized_mean_difference": -0.04247190353997801,
+                        "std_ratio": 0.9301744881844383
+                    },
+                    "bounding_box_aspect_ratio": {
+                        "real_mean": 1.0,
+                        "generated_mean": 0.907321770280456,
+                        "real_std": 0.0,
+                        "generated_std": 0.10572096901950417,
+                        "absolute_mean_difference": 0.09267822971954398,
+                        "standardized_mean_difference": -1.239742792954614,
+                        "std_ratio": 10572096.901950417
+                    },
+                    "compactness": {
+                        "real_mean": 0.5106323743894107,
+                        "generated_mean": 0.36874208743509906,
+                        "real_std": 0.10939879749673155,
+                        "generated_std": 0.07000050865993229,
+                        "absolute_mean_difference": 0.1418902869543116,
+                        "standardized_mean_difference": -1.5450185731960828,
+                        "std_ratio": 0.6398654305320282
+                    }
+                },
+                "nearest_real_class_centroid_consistency": {
+                    "circle": 0.004,
+                    "square": 0.24,
+                    "triangle": 0.756
+                }
+            },
+            "triangle": {
+                "distribution_metrics": {
+                    "foreground_area_ratio": {
+                        "real_mean": 0.06333056640625,
+                        "generated_mean": 0.039689453125,
+                        "real_std": 0.032297732651409485,
+                        "generated_std": 0.01574657705743946,
+                        "absolute_mean_difference": 0.023641113281249994,
+                        "standardized_mean_difference": -0.930471938528763,
+                        "std_ratio": 0.4875443495490162
+                    },
+                    "bounding_box_aspect_ratio": {
+                        "real_mean": 0.9324726327280005,
+                        "generated_mean": 0.7627476463534814,
+                        "real_std": 0.04613332800785371,
+                        "generated_std": 0.18431716773126147,
+                        "absolute_mean_difference": 0.16972498637451916,
+                        "standardized_mean_difference": -1.26328270106927,
+                        "std_ratio": 3.9953147906408013
+                    },
+                    "compactness": {
+                        "real_mean": 0.3933989311743586,
+                        "generated_mean": 0.28772874225960315,
+                        "real_std": 0.015948016724836228,
+                        "generated_std": 0.09534394886619228,
+                        "absolute_mean_difference": 0.10567018891475544,
+                        "standardized_mean_difference": -1.5459031938384742,
+                        "std_ratio": 5.978420421249676
+                    }
+                },
+                "nearest_real_class_centroid_consistency": {
+                    "circle": 0.002,
+                    "square": 0.036,
+                    "triangle": 0.962
+                }
+            }
+        },
+        "Batch 2.1": {
+            "circle": {
+                "distribution_metrics": {
+                    "foreground_area_ratio": {
+                        "real_mean": 0.163568359375,
+                        "generated_mean": 0.1583603515625,
+                        "real_std": 0.080478944382314,
+                        "generated_std": 0.07040519591658645,
+                        "absolute_mean_difference": 0.0052080078124999984,
+                        "standardized_mean_difference": -0.06887985733477676,
+                        "std_ratio": 0.8748275273359407
+                    },
+                    "bounding_box_aspect_ratio": {
+                        "real_mean": 1.0,
+                        "generated_mean": 0.8749765792069787,
+                        "real_std": 0.0,
+                        "generated_std": 0.1274936351739846,
+                        "absolute_mean_difference": 0.1250234207930213,
+                        "standardized_mean_difference": -1.3868128950789196,
+                        "std_ratio": 12749363.51739846
+                    },
+                    "compactness": {
+                        "real_mean": 0.5687386904432092,
+                        "generated_mean": 0.4983481822678094,
+                        "real_std": 0.01383703220101868,
+                        "generated_std": 0.10393023596806024,
+                        "absolute_mean_difference": 0.07039050817539982,
+                        "standardized_mean_difference": -0.9494494029240136,
+                        "std_ratio": 7.51102074911764
+                    }
+                },
+                "nearest_real_class_centroid_consistency": {
+                    "circle": 0.184,
+                    "square": 0.128,
+                    "triangle": 0.688
+                }
+            },
+            "square": {
+                "distribution_metrics": {
+                    "foreground_area_ratio": {
+                        "real_mean": 0.203396484375,
+                        "generated_mean": 0.19886865234375,
+                        "real_std": 0.10193978158910569,
+                        "generated_std": 0.09874387071516283,
+                        "absolute_mean_difference": 0.004527832031249984,
+                        "standardized_mean_difference": -0.045118353568877737,
+                        "std_ratio": 0.9686490315741033
+                    },
+                    "bounding_box_aspect_ratio": {
+                        "real_mean": 1.0,
+                        "generated_mean": 0.8754110886402544,
+                        "real_std": 0.0,
+                        "generated_std": 0.11245315915477107,
+                        "absolute_mean_difference": 0.12458891135974559,
+                        "standardized_mean_difference": -1.5668330662347256,
+                        "std_ratio": 11245315.915477106
+                    },
+                    "compactness": {
+                        "real_mean": 0.5106323743894107,
+                        "generated_mean": 0.47834416622857134,
+                        "real_std": 0.10939879749673155,
+                        "generated_std": 0.06714045802012997,
+                        "absolute_mean_difference": 0.03228820816083933,
+                        "standardized_mean_difference": -0.3557409559860689,
+                        "std_ratio": 0.6137220843047739
+                    }
+                },
+                "nearest_real_class_centroid_consistency": {
+                    "circle": 0.064,
+                    "square": 0.13,
+                    "triangle": 0.806
+                }
+            },
+            "triangle": {
+                "distribution_metrics": {
+                    "foreground_area_ratio": {
+                        "real_mean": 0.06333056640625,
+                        "generated_mean": 0.07260693359375,
+                        "real_std": 0.032297732651409485,
+                        "generated_std": 0.02631243365046096,
+                        "absolute_mean_difference": 0.00927636718750001,
+                        "standardized_mean_difference": 0.3149068871693853,
+                        "std_ratio": 0.8146836167867243
+                    },
+                    "bounding_box_aspect_ratio": {
+                        "real_mean": 0.9324726327280005,
+                        "generated_mean": 0.82521130839192,
+                        "real_std": 0.04613332800785371,
+                        "generated_std": 0.14955416687281053,
+                        "absolute_mean_difference": 0.10726132433608049,
+                        "standardized_mean_difference": -0.9692187331714616,
+                        "std_ratio": 3.241781448053141
+                    },
+                    "compactness": {
+                        "real_mean": 0.3933989311743586,
+                        "generated_mean": 0.34622783665828444,
+                        "real_std": 0.015948016724836228,
+                        "generated_std": 0.10064254199222573,
+                        "absolute_mean_difference": 0.04717109451607415,
+                        "standardized_mean_difference": -0.6546724666066845,
+                        "std_ratio": 6.310661929234918
+                    }
+                },
+                "nearest_real_class_centroid_consistency": {
+                    "circle": 0.01,
+                    "square": 0.034,
+                    "triangle": 0.956
+                }
+            }
+        }
+    }
+}
