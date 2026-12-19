@@ -4,6 +4,10 @@ A modular text-to-image engineering project built around the COCO 2017 image-cap
 
 The repository deliberately preserves experimental outcomes, including models that did not improve on their baselines. The strongest current image-generation backend is the pretrained **Stable Diffusion 1.5 base model**. The COCO-trained LoRA remains available as an experimental comparison backend.
 
+**Public source repository:** https://github.com/Yash2822/text-to-image-generative-ai  
+**Latest locally validated release:** `v1.1.0` (six-task Showcase Runner)  
+**Latest Windows regression run:** 349 passed in 28.07 seconds (17 December 2026).
+
 > **Research status:** The six implementation work packages have been developed and evaluated. The COCO GAN experiments did not achieve competitive semantic image quality, the attention variant did not outperform its baseline, and the COCO LoRA did not demonstrate an aggregate improvement over base SD 1.5. These findings are documented rather than hidden.
 
 ## Project at a glance
@@ -265,6 +269,22 @@ Every stage is reported as `PASS`, `FAIL`, `SKIPPED` or `PARTIAL`. Missing GAN c
 
 See [Six-Task Showcase Runner](docs/six_task_showcase.md) for checkpoint setup, status semantics, resource behavior and output details.
 
+
+## Recorded end-to-end demonstration
+
+The full Showcase Runner execution recorded on 17 December 2026 completed all six stages successfully:
+
+| Stage | Result | Evidence |
+|---|---|---|
+| COCO data audit | PASS | Train/validation structures checked and representative images decoded |
+| CLIP processing | PASS | Tokenization and finite text embeddings validated |
+| COCO GAN V2 baseline | PASS | EMA checkpoint loaded and fixed-seed sample grid generated |
+| Attention GAN V2 | PASS | EMA checkpoint loaded and fixed-seed sample grid generated |
+| SD 1.5 + COCO LoRA | PASS | Matched Base/LoRA generation completed |
+| Gradio application | PASS | Interface constructed; backend registry and serialized queue checked |
+
+Run ID: `20261217_234017_eba77922`. The run output is local under `outputs/project_showcase/` and is not committed because generated artifacts are excluded from Git. Task 1 uses representative samples in this demonstration; consult the original COCO audit report for the full dataset audit.
+
 ## Evaluation summary
 
 The following are the recorded project results, not universal claims about these model families.
@@ -280,16 +300,16 @@ The LoRA comparison used 8 prompts × 4 seeds per model, 25 inference steps, 512
 
 ## Testing
 
-The finalization regression run was completed on **17 December 2026** in the project's Windows Python 3.10 virtual environment:
+The latest complete regression run was completed on **17 December 2026** in the project's Windows Python 3.10 virtual environment:
 
 ```text
-pytest -q
-332 passed in 39.55s
+python -m pytest -q
+349 passed in 28.07s
 ```
 
-That result is the Version 1.0.0 regression baseline, before the Showcase Runner tests were added. Run the complete suite again on the showcase feature branch to validate the expanded test set.
+The expanded suite includes the original unit tests, configuration checks, mocked Gradio/base/LoRA integration tests and the Showcase Runner tests. The test environment selects Matplotlib's non-interactive Agg backend through `tests/conftest.py`, so plotting tests do not depend on a working local Tk/Tcl installation. This setting is test-only and does not change the application's normal plotting backend.
 
-The suite includes unit tests, configuration checks and mocked integration tests for the Gradio/base/LoRA application paths. The test environment selects Matplotlib's non-interactive Agg backend through `tests/conftest.py`, so plotting tests do not depend on a working local Tk/Tcl installation. This setting is test-only and does not change the application's normal plotting backend.
+The latest recorded Windows run on 17 December 2026 completed with **349 passed in 28.07 seconds**. The full Showcase Runner run `20261217_234017_eba77922` also completed with all six stages marked `PASS` on the RTX 3050 Laptop GPU. Task 1 in that showcase used representative image samples; it did not repeat the full COCO audit.
 
 A green unit-test suite does not replace a full COCO dataset audit, GPU inference checks, or evaluation of generated-image quality. Record the Python, PyTorch, CUDA and GPU versions when reproducing the target-machine run.
 
@@ -304,12 +324,15 @@ A green unit-test suite does not replace a full COCO dataset audit, GPU inferenc
 - Generated images, run directories, checkpoints and adapter files should remain outside Git.
 - The app's GAN experiments remain in the report and training/evaluation scripts rather than the live model selector because their semantic generation quality is inadequate.
 
-## Next development phase
+## Final engineering report
 
-After the Version 1.0 baseline is frozen and the final release checks pass, the proposed extensions are:
+The full technical report is available as both a readable Markdown source and a PDF suitable for internship submission:
 
-1. A six-task showcase runner that checks data/model artifacts, runs bounded smoke demonstrations and produces a consolidated report/gallery.
-2. A Model Comparison Lab for repeatable fixed-seed backend comparisons, prompt history, image review and experiment export.
-3. A controlled LoRA V2 investigation based on a specific diagnosis, not blind increases to rank or training steps.
+- [Final Engineering Project Report (PDF)](docs/Final_Project_Report_Text_to_Image_Generation.pdf)
+- [Final Engineering Project Report (Markdown)](docs/final_project_report.md)
 
-These are post-release extensions. They should be developed on separate branches and must not overwrite the recorded Version 1.0 checkpoints or results.
+## Release status and extension boundary
+
+The six assigned work packages are implemented and evaluated. The supplementary Six-Task Showcase Runner is included in this repository because it demonstrates and validates those same six work packages; it does not introduce a seventh model-development task.
+
+The local Git release tags are `v1.0.0` for the six-task implementation and `v1.1.0` for the Showcase Runner. Keep model weights, generated artifacts and COCO data outside Git. The Model Comparison Lab and a controlled LoRA V2 investigation are intentionally deferred until after the internship submission so the assessed scope remains focused and the validated baseline stays reproducible.

@@ -1,81 +1,67 @@
-# Repository Finalization Audit
+# Repository and Submission Readiness Audit
 
-**Updated:** 17 December 2026
-
-**Branch at last supplied Git snapshot:** `task6-lora-integration`
-
-**HEAD at last supplied Git snapshot:** `c3ae9bb Add Stable Diffusion 1.5 COCO LoRA pipeline`
-
-**Automated tests:** `332 passed in 39.55s` on 17 December 2026
-
-**Release status:** Candidate; final explicit staging, commit and tag remain pending.
+**Audit date:** 18 December 2026  
+**Local feature branch:** `feature/six-task-showcase`  
+**Local release baseline:** `v1.1.0` at `55461c3`  
+**Latest Windows tests:** 349 passed in 28.07 seconds  
+**Full showcase:** All six stages passed on 17 December 2026
 
 ## Executive result
 
-The repository contains the six implementation work packages and a modular source/test structure. The current Gradio selector supports Base Stable Diffusion 1.5 and the experimental COCO LoRA backend; SD 2.1 is not exposed. The active SD 1.5 model ID was standardized in the finalization patch. The user reran the full test suite and confirmed 332 passing tests.
+The local project is technically complete for the six work packages and has a reproducible, tested showcase utility. The working repository was cleaned and locally released in two stages: `v1.0.0` for the six-task implementation and `v1.1.0` for the Showcase Runner. The current blocker is publication/deployment: the public GitHub repository's default branch is stale, the local release commits/tags were not found on the remote during this audit, and no public hosted Gradio URL has been verified.
 
-The remaining work is release hygiene and manual acceptance recording, not another model-training task. The GAN and LoRA experimental outcomes must remain accurately described: GAN semantic quality is inadequate, the attention variant did not outperform the baseline in the recorded evaluation, and the COCO LoRA did not show an aggregate CLIP-score improvement over Base SD 1.5.
+## Local implementation status
 
-## Evidence updates
+| Area | Verified status | Notes |
+|---|---|---|
+| Task 1 - COCO audit/data | Implemented and audited | Full train/validation audit recorded; two non-positive-height training boxes were documented. Showcase uses representative samples, not a full re-audit. |
+| Task 2 - CLIP | Implemented and smoke-tested | Token-level embeddings use shape `(B, 77, 512)` and finite values. |
+| Task 3 - Conditional GAN | Implemented and exercised | V2 EMA checkpoint loads and generates sample grids; semantic image quality remains inadequate. |
+| Task 4 - Attention GAN | Implemented and exercised | V2 attention EMA checkpoint loads and generates sample grids; no improvement over the baseline demonstrated. |
+| Task 5 - SD 1.5 COCO LoRA | Trained, exported, evaluated and integrated | 5,000 COCO rows, 256-pixel training, rank 4/alpha 4, batch 1, 2,000 steps. No aggregate quality improvement over Base SD 1.5 demonstrated. |
+| Task 6 - Gradio app | Integrated and manually exercised | Base SD 1.5 and experimental COCO LoRA generate through the UI. SD 2.1 is not offered. |
+| Showcase Runner | Implemented and full-run passed | All six stages passed in recorded CUDA run `20261217_234017_eba77922`. |
+| Automated tests | Passed | 349 passed in 28.07 seconds on Windows, Python 3.10. |
 
-### Automated tests
+## Repository organization and artifact policy
 
-The complete suite on the Windows Python 3.10 environment reported:
+- Application and implementation source remain under `app/` and `src/`.
+- Configurations remain under `configs/`; task and engineering documentation remain under `docs/`.
+- Tests remain under `tests/`.
+- Raw datasets, model checkpoints, LoRA adapters, caches, experiment outputs and generated showcase images remain local and Git-ignored.
+- Selected lightweight shape-CGAN evaluation evidence remains tracked under `evaluation_results/`.
+- Backup `.bak` files were removed from Git tracking while local copies were preserved.
+- The duplicate legacy shape-GAN checkpoint was identified by SHA-256 and its second copy was archived outside the repository.
 
-```text
-pytest -q
-332 passed in 39.55s
-```
+## Experimental findings retained in the report
 
-The prior Matplotlib/Tk failure was addressed by selecting the non-interactive Agg backend in `tests/conftest.py`. A configuration test also checks the active SD 1.5 model ID. The 332-pass result applies to the source state tested on 17 December 2026. Any further source or test changes require another full-suite run.
+- COCO V2 GAN semantic generation quality did not reach a competitive level.
+- The V2 baseline mean CLIP cosine was 0.22475; attention was 0.2016375, with the baseline winning all eight prompts.
+- Base SD 1.5 mean CLIP cosine was 0.3142789351; COCO LoRA was 0.3100747857 over eight prompts and four seeds. CLIP cosine is an alignment proxy, not a comprehensive perceptual metric.
+- Base SD 1.5 remains the recommended UI backend; COCO LoRA remains experimental.
 
-### Model selector and configuration
+## ElevanceSkills policy fit
 
-The current `app/gradio_app.py` exposes:
+The public ElevanceSkills Internship Policy, last updated 4 December 2026, specifies six assigned tasks and states that the dashboard's task-specific instructions are the primary guidance. It requires one final submission, public links accessible without login, and complete files/reports. It does not state a blanket ban on relevant supplementary utilities. The Showcase Runner demonstrates the same six work packages in the same project and is not a seventh model-development task. The Model Comparison Lab and LoRA V2 are deferred until after the internship submission.
 
-- `Stable Diffusion 1.5 (Recommended)`
-- `Stable Diffusion 1.5 + COCO LoRA (Experimental)`
+The policy also requires independent work and prohibits plagiarism, outsourcing and misrepresentation. The intern must understand and be able to explain every submitted component and follow any dashboard-specific AI-assistance/disclosure instructions.
 
-SD 2.1 is not a supported UI choice. The active base model reference is `stable-diffusion-v1-5/stable-diffusion-v1-5`; the finalization patch aligns `src/utils/config.py` and `configs/sd_baseline.yaml` with the app and LoRA configuration.
+Official policy: https://www.elevanceskills.com/internship
 
-### Task 5 LoRA documentation review
+## Public submission blockers
 
-The supplied `SD15_COCO_LORA_README.md` contained a stale validation section claiming that the actual CUDA/COCO run and adapter export remained unverified. That was true only of the original package-validation environment and is superseded by the user's completed 5,000-row, 2,000-step RTX 3050 run and subsequent real Base/LoRA Gradio generation. The replacement README records the actual training configuration and paired-evaluation results.
+1. The public repository is `https://github.com/Yash2822/text-to-image-generative-ai`, but the remote `main` branch still contains an older scaffolding-stage README and does not yet contain the local `v1.0.0`/`v1.1.0` release commits and tags. Push the tested local feature branch and tags, then merge the completed branch into the default branch after reviewing the diff. Do not force-push.
+2. No public Gradio/live-demo URL has been deployed or verified. The app has been exercised locally. The portal requires public URLs that work without requesting access.
+3. The complete six-task `View Track Details` rubric has not been supplied for direct criterion-by-criterion mapping. Dashboard-specific instructions remain primary under the official policy.
+4. The final PDF report is prepared; add verified repository and live-demo URLs if required by the task card/report format.
+5. Complete the portal's five pre-submission confirmations. Submission is one-time and ends the internship.
 
-The recorded training run used 5,000 COCO caption-image rows, 256×256 training crops, batch size 1, rank 4, alpha 4, FP16, gradient checkpointing and 2,000 optimizer steps. It completed in approximately 1,376.15 seconds, with approximately 1,759.2 MiB peak allocated CUDA memory and 797,184 trainable adapter parameters.
+## Hosting feasibility note
 
-The recorded paired evaluation used eight prompts and four matching seeds, with 512×512 output, 25 inference steps and guidance scale 7.5. Mean CLIP cosine was 0.3142789351 for Base SD 1.5 and 0.3100747857 for the COCO LoRA. This is an experimental comparison, not a universal quality claim.
+Hugging Face ZeroGPU is a possible Gradio hosting route. Current docs state that free personal accounts in good standing with verified email and account age over 30 days may host up to two ZeroGPU Spaces. ZeroGPU supports Gradio and currently documents Python 3.10.13 and PyTorch 2.8+ compatibility, with GPU functions decorated using `@spaces.GPU`. Free accounts have a five GPU-minute daily quota. This project's local Gradio app has not yet been ported/validated for ZeroGPU, so a hosted deployment must be tested before its URL is submitted. Standard T4 Small hardware is listed at USD 0.40/hour.
 
-### Data README review
+References: https://huggingface.co/docs/hub/spaces-zerogpu and https://huggingface.co/docs/hub/spaces-gpus
 
-The supplied `data/README.md` was placeholder text saying Task 1 instructions would be added later. Task 1 is implemented. The replacement documents the actual `configs/coco_caption.yaml` paths, audit commands, smoke-test command, dataset statistics, and a note that `scripts/download_coco.py` acquires the FiftyOne validation detection split rather than the complete set of train/validation caption and instance files.
+## Release decision
 
-## Git cleanup snapshot
-
-The last user-supplied `git status` after cleanup commands showed:
-
-- Branch: `task6-lora-integration`.
-- HEAD: `c3ae9bb`, also pointed to by `cgan-batch2-improvements` at that snapshot.
-- Modified tracked files: `.gitignore`, `README.md`, `app/gradio_app.py`, `configs/sd_baseline.yaml`, `pyproject.toml`, `src/inference/diffusion_pipeline.py`, `src/inference/sd_lora_pipeline.py`, `src/utils/config.py`, `tests/test_config.py`, and `tests/test_gradio_app.py`.
-- New files: `docs/final_project_report.md`, `docs/repository_finalization_audit.md`, `docs/showcase_runner_design.md`, `docs/task6_lora_integration.md`, `tests/conftest.py`, `tests/test_sd_lora_pipeline.py`, and `tests/test_task6_lora_integration.py`.
-- Three staged removals from Git tracking: `app/gradio_app.py.bak`, `src/inference/diffusion_pipeline.py.bak`, and `tests/test_diffusion_pipeline.py.bak`.
-
-The user ran `git rm --cached` for those three backups. This preserves their local working copies while staging their removal from the repository. The files should be checked locally before any physical deletion; no physical deletion is required for the release.
-
-The user moved `review_tools/`, `TASK6_LORA_INTEGRATION_README.md`, and the audit/finalization ZIPs into a sibling archive directory outside the repository. `review_tools/` is optional source-review tooling and is not an application dependency. The root Task 6 archive-application README is not required in the release because `docs/task6_lora_integration.md` contains the technical design documentation.
-
-`git diff --check` and `git diff --cached --check` emitted no whitespace errors after the user removed the extra final blank line from `tests/test_config.py`. Git's LF-to-CRLF messages are line-ending notices, not patch errors.
-
-## Remaining release checks
-
-1. Apply the documentation consistency patch for the root README, Task 5 LoRA README, `data/README.md` and this audit.
-2. Inspect `git status`, `git diff --stat` and `git diff --cached --stat` again because applying the documentation patch changes the working tree.
-3. Review the staged removal of the three `.bak` files and confirm their local copies remain present if they are to be retained as backups.
-4. Confirm the manual Gradio lifecycle evidence that is not established by unit tests: switch Base→LoRA→Base, check no CUDA OOM, and verify saved image/metadata paths. Do not claim these checks unless they have been observed.
-5. Run `python -m pytest -q` after final code/test changes. Markdown-only updates do not affect test behavior, but rerunning after final staging is a useful release check.
-6. Stage explicit intended paths only, review the staged diff and whitespace checks, then create the release commit.
-7. Create tag `v1.0.0` only after the working tree is clean and the manual acceptance record is complete.
-
-## Release interpretation
-
-The six task implementations and evaluations are substantially complete. The 332 passing tests establish automated code regression status for the tested source state. They do not prove that each experimental generator produces high-quality images. The showcase runner and Model Comparison Lab are post-release portfolio extensions and should be developed separately from the frozen Version 1.0 baseline.
+The local implementation and regression evidence are ready. The internship submission itself is **not yet ready** until the public GitHub default branch is current, a public live URL is verified, and the task-specific dashboard acceptance criteria are checked. Do not click the one-time Submit button before these conditions are met.
