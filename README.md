@@ -1,11 +1,13 @@
 # COCO Text-to-Image Generation: GANs, CLIP and Stable Diffusion
 
+[![CI](https://github.com/Yash2822/text-to-image-generative-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/Yash2822/text-to-image-generative-ai/actions/workflows/ci.yml)
+
 A modular text-to-image engineering project built around the COCO 2017 image-caption dataset. The project implements and evaluates six connected work packages: dataset auditing, CLIP text processing, conditional GAN generation, an attention-enhanced GAN, Stable Diffusion 1.5 LoRA adaptation, and a Gradio inference application.
 
 The repository deliberately preserves experimental outcomes, including models that did not improve on their baselines. The strongest current image-generation backend is the pretrained **Stable Diffusion 1.5 base model**. The COCO-trained LoRA remains available as an experimental comparison backend.
 
 **Public source repository:** https://github.com/Yash2822/text-to-image-generative-ai  
-**Latest locally validated release:** `v1.1.0` (six-task Showcase Runner)  
+**Latest published project tag:** `v1.1.0` (six-task Showcase Runner; GitHub Release entry pending)  
 **Latest Windows regression run:** 349 passed in 28.07 seconds (17 December 2026).
 
 > **Research status:** The six implementation work packages have been developed and evaluated. The COCO GAN experiments did not achieve competitive semantic image quality, the attention variant did not outperform its baseline, and the COCO LoRA did not demonstrate an aggregate improvement over base SD 1.5. These findings are documented rather than hidden.
@@ -335,4 +337,4 @@ The full technical report is available as both a readable Markdown source and a 
 
 The six assigned work packages are implemented and evaluated. The supplementary Six-Task Showcase Runner is included in this repository because it demonstrates and validates those same six work packages; it does not introduce a seventh model-development task.
 
-The local Git release tags are `v1.0.0` for the six-task implementation and `v1.1.0` for the Showcase Runner. Keep model weights, generated artifacts and COCO data outside Git. The Model Comparison Lab and a controlled LoRA V2 investigation are intentionally deferred until after the internship submission so the assessed scope remains focused and the validated baseline stays reproducible.
+The published Git tags are `v1.0.0` for the six-task implementation and `v1.1.0` for the Showcase Runner. These tags are pushed to the public repository; curated GitHub Release entries have not yet been published. Keep model weights, generated artifacts and COCO data outside Git. The Model Comparison Lab and a controlled LoRA V2 investigation are intentionally deferred until after the internship submission so the assessed scope remains focused and the validated baseline stays reproducible.

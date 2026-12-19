@@ -1,0 +1,46 @@
+name: Feature request
+description: Propose a focused improvement related to the existing project.
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Requests should support the existing project's research, reproducibility, testing or application workflow. New model-development scope should be clearly distinguished from maintenance work.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What limitation or workflow problem would this address?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Describe the smallest useful implementation.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: What alternatives or workarounds have you considered?
+    validations:
+      required: false
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Project area
+      options:
+        - Dataset audit and data handling
+        - CLIP text processing
+        - Conditional GAN
+        - Attention-enhanced GAN
+        - Stable Diffusion and LoRA
+        - Gradio application
+        - Testing, CI or documentation
+        - Other
+    validations:
+      required: true
