@@ -65,3 +65,26 @@ References: https://huggingface.co/docs/hub/spaces-zerogpu and https://huggingfa
 ## Release decision
 
 The local implementation and regression evidence are ready. The internship submission itself is **not yet ready** until the public GitHub default branch is current, a public live URL is verified, and the task-specific dashboard acceptance criteria are checked. Do not click the one-time Submit button before these conditions are met.
+
+
+## Addendum: repository publication and CI follow-up (19 December 2026)
+
+This addendum records changes made after the original 18 December audit. It supersedes the earlier statements in this document that the public default branch was stale and that the two project tags had not reached the remote.
+
+### GitHub publication
+
+- Pull request [#1](https://github.com/Yash2822/text-to-image-generative-ai/pull/1), containing the six-task project, Showcase Runner and final engineering report, is merged into `main`.
+- Pull request [#2](https://github.com/Yash2822/text-to-image-generative-ai/pull/2), adding cross-platform GitHub Actions CI, is merged into `main`.
+- The `v1.0.0` and `v1.1.0` Git tags are present on the public remote.
+- The public `main` branch is protected. The `Ubuntu tests` and `Windows tests` status checks are required.
+- The CI run associated with the merged CI pull request completed successfully on both Ubuntu and Windows after `scikit-learn` was added to the root dependency manifest.
+- GitHub Release entries for the two tags had not yet been created at the time of this addendum.
+
+### Remaining delivery blockers
+
+1. A public, unauthenticated live inference URL has not been verified. The local Gradio application is not itself a public deployment.
+2. Hugging Face ZeroGPU eligibility and a ZeroGPU-specific deployment remain to be rechecked and tested. Do not treat a created Space as complete until a visitor can successfully generate an image.
+3. The exact six-task acceptance rubric from the internship portal still needs to be checked criterion by criterion.
+4. The final portal submission and its one-time confirmation remain outstanding.
+
+Do not describe the internship submission as fully ready until the live URL and portal-specific acceptance requirements have been verified.
