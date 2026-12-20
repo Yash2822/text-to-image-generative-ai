@@ -355,8 +355,6 @@ The 18 December PDF is retained as the original report snapshot. Read the 20 Dec
 
 The six assigned work packages are implemented and evaluated. The supplementary Six-Task Showcase Runner is included in this repository because it demonstrates and validates those same six work packages; it does not introduce a seventh model-development task.
 
-The six assigned work packages and the supplementary Showcase Runner are implemented and evaluated. The Showcase Runner demonstrates and validates those same six work packages; it is not a seventh model-development task.
-
 All three GitHub Releases are published:
 
 - [`v1.0.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.0.0): six-task implementation. The existing tag points to commit `8f6ffe2416316fdb5fb196ee743617b47571ed25`.
