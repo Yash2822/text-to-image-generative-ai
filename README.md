@@ -345,8 +345,11 @@ A green unit-test suite does not replace a full COCO dataset audit, GPU inferenc
 
 The full technical report is available as both a readable Markdown source and a PDF suitable for internship submission:
 
-- [Final Engineering Project Report (PDF)](docs/Final_Project_Report_Text_to_Image_Generation.pdf)
-- [Final Engineering Project Report (Markdown)](docs/final_project_report.md)
+- [Final Engineering Project Report - original PDF (18 December 2026)](docs/Final_Project_Report_Text_to_Image_Generation.pdf)
+- [Final Engineering Report Publication Addendum (PDF, 20 December 2026)](docs/Final_Engineering_Report_Publication_Addendum_20Dec2026.pdf)
+- [Final Engineering Project Report (updated Markdown source, 20 December 2026)](docs/final_project_report.md)
+
+The 18 December PDF is retained as the original report snapshot. Read the 20 December publication addendum with it; the Markdown report source carries the updated delivery-status section.
 
 ## Release status and extension boundary
 
