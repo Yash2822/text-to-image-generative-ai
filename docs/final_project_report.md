@@ -9,7 +9,8 @@
 **Project release:** v1.2.0 (published GitHub release; immutable tag target `37dc5f88`, 20 December 2026)  
 **Primary environment:** Windows, Python 3.10, NVIDIA GeForce RTX 3050 Laptop GPU (4 GB VRAM)  
 **Dataset:** MS COCO 2017  
-**Latest automated test run:** 349 passed in 28.07 seconds (17 December 2026)  
+**Recorded Windows GPU regression:** 349 passed in 28.07 seconds (17 December 2026)  
+**Cross-platform CI:** Ubuntu and Windows tests; see the [GitHub Actions workflow](https://github.com/Yash2822/text-to-image-generative-ai/actions/workflows/ci.yml)  
 **Full showcase run:** All six stages passed (17 December 2026)
 
 ---
@@ -450,7 +451,7 @@ The remaining external requirement is to compare the exact six-task `View Track 
 4. **Training resolution:** LoRA training at 256×256 trades detail for VRAM feasibility and may constrain fine-grained learning.
 5. **COCO subset:** The LoRA run uses 5,000 caption-image rows, not the full COCO dataset.
 6. **Hardware:** The 4 GB VRAM target drives small batch sizes, sequential CPU offload and reduced throughput.
-7. **Environment reproducibility:** Requirements use minimum version ranges and PyTorch is installed separately by hardware/CUDA profile. A frozen environment manifest is still recommended.
+7. **Environment reproducibility:** The project now uses bounded compatibility ranges for its Python dependencies and validates the resolved dependency graph on Ubuntu and Windows. PyTorch remains installed separately by hardware/CUDA profile. Exact reruns still require recording `pip freeze`, the resolved Hugging Face model revision and the CUDA/GPU environment.
 8. **Model revision:** A null Hugging Face model revision can resolve to a newer repository revision in future runs. Record a resolved commit hash for exact future reproduction.
 9. **GPU coverage:** Unit tests largely use CPU or mocked pipelines. They do not replace real CUDA smoke tests.
 
