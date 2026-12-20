@@ -7,8 +7,11 @@ A modular text-to-image engineering project built around the COCO 2017 image-cap
 The repository deliberately preserves experimental outcomes, including models that did not improve on their baselines. The strongest current image-generation backend is the pretrained **Stable Diffusion 1.5 base model**. The COCO-trained LoRA remains available as an experimental comparison backend.
 
 **Public source repository:** https://github.com/Yash2822/text-to-image-generative-ai  
-**Latest published project tag:** `v1.1.0` (six-task Showcase Runner; GitHub Release entry pending)  
-**Latest Windows regression run:** 349 passed in 28.07 seconds (17 December 2026).
+**Latest published release:** [`v1.2.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.2.0) (20 December 2026)  
+**Published releases:** [`v1.0.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.0.0) · [`v1.1.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.1.0) · [`v1.2.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.2.0)  
+**Latest main commit:** `37dc5f88e65cfc21987b9fecef6ddda18be43596`  
+**GitHub Actions:** Ubuntu and Windows CI passed on 20 December 2026 ([run 50592173487](https://github.com/Yash2822/text-to-image-generative-ai/actions/runs/50592173487)).  
+**Latest recorded Windows regression run:** 349 passed in 28.07 seconds (17 December 2026).
 
 > **Research status:** The six implementation work packages have been developed and evaluated. The COCO GAN experiments did not achieve competitive semantic image quality, the attention variant did not outperform its baseline, and the COCO LoRA did not demonstrate an aggregate improvement over base SD 1.5. These findings are documented rather than hidden.
 
@@ -349,4 +352,12 @@ The full technical report is available as both a readable Markdown source and a 
 
 The six assigned work packages are implemented and evaluated. The supplementary Six-Task Showcase Runner is included in this repository because it demonstrates and validates those same six work packages; it does not introduce a seventh model-development task.
 
-The published Git tags are `v1.0.0` for the six-task implementation and `v1.1.0` for the Showcase Runner. These tags are pushed to the public repository; curated GitHub Release entries have not yet been published. Keep model weights, generated artifacts and COCO data outside Git. The Model Comparison Lab and a controlled LoRA V2 investigation are intentionally deferred until after the internship submission so the assessed scope remains focused and the validated baseline stays reproducible.
+The six assigned work packages and the supplementary Showcase Runner are implemented and evaluated. The Showcase Runner demonstrates and validates those same six work packages; it is not a seventh model-development task.
+
+All three GitHub Releases are published:
+
+- [`v1.0.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.0.0): six-task implementation. The existing tag points to commit `8f6ffe2416316fdb5fb196ee743617b47571ed25`.
+- [`v1.1.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.1.0): Six-Task Showcase Runner. The existing tag points to commit `55461c313a2c26863afd8b7c3b986ca696d7ae82`.
+- [`v1.2.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.2.0): opt-in temporary Gradio sharing and application/documentation improvements. The tag points to the current `main` commit `37dc5f88e65cfc21987b9fecef6ddda18be43596`.
+
+The default `main` branch is current, protected and contains the completed project. GitHub Actions CI passed on both Ubuntu and Windows for that commit. Keep model weights, generated artifacts and COCO data outside Git. The Model Comparison Lab and a controlled LoRA V2 investigation remain intentionally deferred until after the internship submission so the assessed scope remains focused and the validated baseline stays reproducible.
