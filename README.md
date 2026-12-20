@@ -9,9 +9,9 @@ The repository deliberately preserves experimental outcomes, including models th
 **Public source repository:** https://github.com/Yash2822/text-to-image-generative-ai  
 **Latest published release:** [`v1.2.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.2.0) (20 December 2026)  
 **Published releases:** [`v1.0.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.0.0) · [`v1.1.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.1.0) · [`v1.2.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.2.0)  
-**Latest main commit:** `37dc5f88e65cfc21987b9fecef6ddda18be43596`  
-**GitHub Actions:** Ubuntu and Windows CI passed on 20 December 2026 ([run 50592173487](https://github.com/Yash2822/text-to-image-generative-ai/actions/runs/50592173487)).  
-**Latest recorded Windows regression run:** 349 passed in 28.07 seconds (17 December 2026).
+**v1.2.0 release commit:** `37dc5f88e65cfc21987b9fecef6ddda18be43596`  
+**Cross-platform CI:** Ubuntu and Windows checks are required; see the [live workflow history](https://github.com/Yash2822/text-to-image-generative-ai/actions/workflows/ci.yml).  
+**Recorded GPU regression:** 349 tests passed in 28.07 seconds on the Windows RTX 3050 environment (17 December 2026).
 
 > **Research status:** The six implementation work packages have been developed and evaluated. The COCO GAN experiments did not achieve competitive semantic image quality, the attention variant did not outperform its baseline, and the COCO LoRA did not demonstrate an aggregate improvement over base SD 1.5. These findings are documented rather than hidden.
 
@@ -124,7 +124,7 @@ python -c "import torch; print('PyTorch:', torch.__version__); print('CUDA:', to
 python -m pytest tests/ -q
 ```
 
-The requirements files specify minimum versions rather than a fully locked environment. For strict reproduction, capture the actual environment with `pip freeze` and record the PyTorch/CUDA build and GPU model.
+The requirements files use bounded compatibility ranges rather than a complete lock file. PyTorch is installed separately for the selected CPU/CUDA profile. For strict reproduction, capture the environment with `pip freeze` and record the PyTorch/CUDA build, GPU model and resolved model revision.
 
 ## Dataset setup
 
@@ -317,19 +317,15 @@ The LoRA comparison used 8 prompts × 4 seeds per model, 25 inference steps, 512
 
 ## Testing
 
-The latest complete regression run was completed on **17 December 2026** in the project's Windows Python 3.10 virtual environment:
+The recorded Windows hardware-environment regression run on **17 December 2026** completed with 349 tests passing in 28.07 seconds.
 
-```text
-python -m pytest -q
-349 passed in 28.07s
-```
+The GitHub Actions workflow runs the complete automated suite on both Ubuntu and Windows using Python 3.10 and CPU PyTorch. The current workflow also installs the Task 5 LoRA dependencies, runs `pip check`, imports the model/application dependencies and verifies both application command-line entry points. See the [live CI workflow history](https://github.com/Yash2822/text-to-image-generative-ai/actions/workflows/ci.yml).
 
-The expanded suite includes the original unit tests, configuration checks, mocked Gradio/base/LoRA integration tests and the Showcase Runner tests. The test environment selects Matplotlib's non-interactive Agg backend through `tests/conftest.py`, so plotting tests do not depend on a working local Tk/Tcl installation. This setting is test-only and does not change the application's normal plotting backend.
+The test environment selects Matplotlib's non-interactive Agg backend through `tests/conftest.py`, so plotting tests do not depend on a working local Tk/Tcl installation. This setting is test-only and does not change the application's normal plotting backend.
 
-The latest recorded Windows run on 17 December 2026 completed with **349 passed in 28.07 seconds**. The full Showcase Runner run `20261217_234017_eba77922` also completed with all six stages marked `PASS` on the RTX 3050 Laptop GPU. Task 1 in that showcase used representative image samples; it did not repeat the full COCO audit.
+The full Showcase Runner run `20261217_234017_eba77922` completed with all six stages marked `PASS` on the RTX 3050 Laptop GPU. Task 1 in that showcase used representative image samples; it did not repeat the full COCO audit.
 
 A green unit-test suite does not replace a full COCO dataset audit, GPU inference checks, or evaluation of generated-image quality. Record the Python, PyTorch, CUDA and GPU versions when reproducing the target-machine run.
-
 ## Reproducibility and limitations
 
 - The COCO dataset and model weights are not redistributed in this repository.
@@ -355,12 +351,10 @@ The 18 December PDF is retained as the original report snapshot. Read the 20 Dec
 
 The six assigned work packages are implemented and evaluated. The supplementary Six-Task Showcase Runner is included in this repository because it demonstrates and validates those same six work packages; it does not introduce a seventh model-development task.
 
-The six assigned work packages and the supplementary Showcase Runner are implemented and evaluated. The Showcase Runner demonstrates and validates those same six work packages; it is not a seventh model-development task.
-
 All three GitHub Releases are published:
 
 - [`v1.0.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.0.0): six-task implementation. The existing tag points to commit `8f6ffe2416316fdb5fb196ee743617b47571ed25`.
 - [`v1.1.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.1.0): Six-Task Showcase Runner. The existing tag points to commit `55461c313a2c26863afd8b7c3b986ca696d7ae82`.
-- [`v1.2.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.2.0): opt-in temporary Gradio sharing and application/documentation improvements. The tag points to the current `main` commit `37dc5f88e65cfc21987b9fecef6ddda18be43596`.
+- [`v1.2.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.2.0): opt-in temporary Gradio sharing and application/documentation improvements. The tag points to immutable release commit `37dc5f88e65cfc21987b9fecef6ddda18be43596`.
 
-The default `main` branch is current, protected and contains the completed project. GitHub Actions CI passed on both Ubuntu and Windows for that commit. Keep model weights, generated artifacts and COCO data outside Git. The Model Comparison Lab and a controlled LoRA V2 investigation remain intentionally deferred until after the internship submission so the assessed scope remains focused and the validated baseline stays reproducible.
+The v1.2.0 tag is an immutable release snapshot. Documentation and maintenance commits may advance `main` without moving or retagging the published release. The protected `main` branch contains the completed project plus subsequent documentation and maintenance follow-ups. Keep model weights, generated artifacts and COCO data outside Git. The Model Comparison Lab and a controlled LoRA V2 investigation remain intentionally deferred until after the internship submission so the assessed scope remains focused and the validated baseline stays reproducible.

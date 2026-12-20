@@ -113,6 +113,29 @@ def test_cpu_initialization_places_pipeline_on_cpu(patched_diffusers):
     assert pipe.sequential_offload_calls == []
 
 
+def test_cpu_initialization_tolerates_pipeline_without_vae(monkeypatch):
+    def fake_from_pretrained(cls, *args, **kwargs):
+        pipe = FakePipe()
+        del pipe.vae
+        return pipe
+
+    monkeypatch.setattr(
+        dp.StableDiffusionPipeline,
+        "from_pretrained",
+        classmethod(fake_from_pretrained),
+    )
+    monkeypatch.setattr(
+        dp,
+        "SCHEDULER_MAP",
+        {name: FakeScheduler for name in dp.SCHEDULER_MAP},
+    )
+
+    generator = dp.StableDiffusionGenerator(InferenceConfig(device="cpu"))
+
+    assert generator.device.type == "cpu"
+    assert generator.offload_strategy == "none"
+
+
 def test_cuda_initialization_uses_sequential_cpu_offload(
     monkeypatch, patched_diffusers
 ):

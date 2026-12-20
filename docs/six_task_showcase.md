@@ -70,6 +70,9 @@ The separate legacy 64x64 shape-CGAN remains available through its existing `scr
 
 The overall result is `PASSED`, `COMPLETED_WITH_SKIPS`, or `FAILED`. Skipped tasks do not silently become passes.
 
+The process exit code is `0` only when every selected task passes. A selected `SKIPPED` or `PARTIAL` task returns `1`; a user interruption returns `130`; a startup/configuration error returns `2`. Tasks excluded with `--only` remain visible as skipped in the report but do not fail the selected subset.
+
+
 ## Output layout
 
 Each run is written to a unique, timestamped directory. Existing runs are never overwritten.
@@ -101,7 +104,7 @@ The HTML gallery displays generated PNG/JPEG/WebP images and links to the machin
 - Full mode uses a representative COCO image check by default (`image_checks: 128` per split). Use `--image-checks 0` only when you intentionally want to decode all configured training and validation images.
 - A fresh output directory is created for each run.
 - CLIP cosine or visual quality is not inferred from successful generation. The project report's prior evaluation findings remain authoritative.
-- A complete showcase run is not a replacement for the 332-test automated suite or the original full COCO dataset audit.
+- A complete showcase run is not a replacement for the automated test suite or the original full COCO dataset audit.
 
 ## Known prerequisite
 

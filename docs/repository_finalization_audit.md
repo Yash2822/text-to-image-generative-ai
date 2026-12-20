@@ -3,46 +3,44 @@
 **Audit date:** 20 December 2026  
 **Repository:** https://github.com/Yash2822/text-to-image-generative-ai  
 **Default branch:** `main`  
-**Verified main commit:** `37dc5f88e65cfc21987b9fecef6ddda18be43596`  
-**Latest release:** `v1.2.0`  
-**Audit status:** Public source publication, releases and CI verified; final internship portal submission remains an external step.
+**Latest published release:** `v1.2.0`  
+**Audit scope:** Public repository, release tags, documentation, CI workflow and application behaviour.
 
 ## Executive result
 
-The earlier 18 December publication blocker has been resolved. The public GitHub repository now contains the completed six-task implementation, the Showcase Runner, the Gradio application, tests and project documentation. The three project releases are published, and GitHub Actions passed on both Ubuntu and Windows for the current protected `main` commit.
+The repository-publication blocker recorded on 18 December has been resolved. The public default branch contains the completed six-task implementation, Showcase Runner, Gradio application, test suite and project documentation. Pull requests #9 and #10 are merged. Releases v1.0.0, v1.1.0 and v1.2.0 are published.
 
-The Gradio application has also been manually exercised through both supported backends. A temporary public Gradio share URL was confirmed working by the project author on 20 December 2026. This is a temporary tunnel to the author's running machine, not permanent cloud hosting.
+The v1.2.0 tag is an immutable release snapshot at commit `37dc5f88e65cfc21987b9fecef6ddda18be43596`. Later documentation-only maintenance commits advance `main`; they do not move or replace the published release tag.
 
-## Current public repository state
+## Current repository and release state
 
 | Item | Verified state |
 |---|---|
 | Public repository | [Yash2822/text-to-image-generative-ai](https://github.com/Yash2822/text-to-image-generative-ai) |
 | Default branch | `main` |
-| Main commit | `37dc5f88e65cfc21987b9fecef6ddda18be43596` |
 | Branch protection | Enabled on `main` |
-| PR #9 | Merged; adds opt-in Gradio share mode |
-| CI on current main commit | Passed on Ubuntu and Windows |
-| CI run | [50592173487](https://github.com/Yash2822/text-to-image-generative-ai/actions/runs/50592173487) |
+| PR #9 | Merged; adds opt-in temporary Gradio sharing |
+| PR #10 | Merged; corrects publication and submission status documentation |
+| Latest release | [v1.2.0](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.2.0) |
 
-### Published releases and tag targets
+### Published release targets
 
-| Release | Purpose | Target commit | Publication |
-|---|---|---|---|
-| [v1.0.0](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.0.0) | Six-task implementation | `8f6ffe2416316fdb5fb196ee743617b47571ed25` | Published 20 Dec 2026 |
-| [v1.1.0](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.1.0) | Six-Task Showcase Runner | `55461c313a2c26863afd8b7c3b986ca696d7ae82` | Published 20 Dec 2026 |
-| [v1.2.0](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.2.0) | Optional temporary Gradio sharing and application/documentation updates | `37dc5f88e65cfc21987b9fecef6ddda18be43596` | Published 20 Dec 2026 |
-
-The v1.0.0 and v1.1.0 tags retain their original historical targets. They were not moved to the latest commit. The v1.2.0 tag points to the current main commit.
-
-## Six-task implementation and validation
-
-| Work package | Current recorded state | Qualification |
+| Release | Purpose | Immutable target commit |
 |---|---|---|
-| 1. COCO dataset audit and data pipeline | Implemented and audited | The full train/validation audit is distinct from the representative-sample Task 1 showcase check. Two non-positive-height training bounding boxes were documented. |
-| 2. CLIP text processing | Implemented and smoke-tested | Token-level embeddings use shape `(B, 77, 512)` with finite values. |
-| 3. COCO text-conditioned GAN | Implemented and evaluated | The V2 EMA baseline loads and generates; semantic image quality remains limited. |
-| 4. Attention-enhanced GAN | Implemented and evaluated | The V2 attention EMA model loads and generates; it did not outperform the matched baseline in the recorded evaluation. |
+| [v1.0.0](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.0.0) | Six-task implementation | `8f6ffe2416316fdb5fb196ee743617b47571ed25` |
+| [v1.1.0](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.1.0) | Six-Task Showcase Runner | `55461c313a2c26863afd8b7c3b986ca696d7ae82` |
+| [v1.2.0](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.2.0) | Optional Gradio sharing and application/documentation updates | `37dc5f88e65cfc21987b9fecef6ddda18be43596` |
+
+The v1.0.0 and v1.1.0 tags retain their historical targets. Do not retag published releases to make them point to the current default branch.
+
+## Six-task implementation
+
+| Work package | Recorded state | Qualification |
+|---|---|---|
+| 1. COCO dataset audit and data pipeline | Implemented and audited | Full train/validation audit is distinct from representative-sample Showcase validation. Two non-positive-height training bounding boxes were documented. |
+| 2. CLIP text processing | Implemented and smoke-tested | Token embeddings use shape `(B, 77, 512)` with finite values. |
+| 3. COCO text-conditioned GAN | Implemented and evaluated | V2 EMA baseline loads and generates; semantic image quality remains limited. |
+| 4. Attention-enhanced GAN | Implemented and evaluated | V2 attention EMA model loads and generates; it did not outperform the matched baseline in the recorded evaluation. |
 | 5. Stable Diffusion 1.5 COCO LoRA | Trained, exported, evaluated and integrated | The recorded paired evaluation did not show aggregate improvement over Base SD 1.5. |
 | 6. Gradio application | Integrated and manually exercised | Base SD 1.5 and experimental COCO LoRA both generated images through the UI. |
 
@@ -53,73 +51,60 @@ The recorded full CUDA Showcase run is:
 - **Run ID:** `20261217_234017_eba77922`
 - **Run date:** 17 December 2026
 - **Device:** NVIDIA GeForce RTX 3050 Laptop GPU, 4 GB VRAM
-- **Overall result:** PASS, all six stages
-- **Recorded output directory:** `outputs/project_showcase/20261217_234017_eba77922/`
+- **Overall result:** All six stages marked PASS
+- **Output location:** `outputs/project_showcase/20261217_234017_eba77922/`
 
-The saved PowerShell transcript and engineering report record the six stage outcomes and durations. Task 1 in this run validated train/validation annotation structure and decoded representative samples; it did not repeat the full COCO audit.
+The saved console transcript and engineering report record the stage outcomes and durations. Task 1 validated train/validation annotation structure and decoded representative samples; it did not repeat the full COCO image audit.
 
-**Artifact provenance note:** The original run directory was not available among the files used for this audit/package assembly. The final submission package therefore contains a labelled compiled execution record based on the saved transcript and engineering report. It does not claim that this compiled record is the runner's original `summary.md`, `summary.json`, `environment.json` or `gallery/index.html`. If the portal expects those original artifacts, copy the recorded run directory from the project machine and include it separately.
+The Showcase Runner's `PASS` means its declared stage checks completed. It is not a claim that the GAN or LoRA improves image quality. A selected stage marked `SKIPPED` or `PARTIAL` now results in a non-zero process exit code. Intentionally unselected stages are still shown as skipped but do not fail the selected subset.
 
-## Automated tests and CI
+**Original artifact availability:** The original run directory's generated `summary.md`, `summary.json`, `environment.json` and `gallery/index.html` were not available during the earlier submission-package assembly. The compiled execution record must not be presented as the original runner output. If the portal expects the native files, they must be copied from the project machine.
 
-- The recorded Windows regression suite on 17 December 2026 completed with **349 passed in 28.07 seconds**.
-- GitHub Actions run [50592173487](https://github.com/Yash2822/text-to-image-generative-ai/actions/runs/50592173487), associated with main commit `37dc5f88`, completed successfully.
-- Both the **Ubuntu tests** and **Windows tests** jobs passed on the merged main commit.
+## Automated testing and CI
 
-A passing CI suite validates the automated checks; it does not itself prove subjective image quality or replace the recorded CUDA showcase and manual application tests.
+The recorded Windows hardware-environment regression run on 17 December 2026 completed with **349 passed in 28.07 seconds**.
 
-## Gradio application demonstration
+The GitHub Actions workflow runs the complete test suite on both Ubuntu and Windows using Python 3.10 and CPU PyTorch. The final quality pass extends CI to install the optional LoRA dependencies, verify the dependency graph, import the LoRA stack and exercise both application CLI help paths before running the suite.
 
-The Task 6 application is available from the repository and supports:
+Current CI status is visible at the [GitHub Actions workflow](https://github.com/Yash2822/text-to-image-generative-ai/actions/workflows/ci.yml). CI validates automated behaviour and import compatibility; it does not replace CUDA inference, a full COCO audit or image-quality evaluation.
+
+## Application demonstration
+
+The Gradio application supports:
 
 1. **Stable Diffusion 1.5 (Recommended)**.
 2. **Stable Diffusion 1.5 + COCO LoRA (Experimental)**.
 
-The local application was manually exercised on 20 December 2026 through both backends. The recorded matched demonstration used:
+The author manually exercised both backends on 20 December 2026. The matched demonstration used 512 x 512 resolution, 20 steps, guidance 6.0, Euler Ancestral scheduler and seed 69. The Base run recorded 34.25 seconds; the COCO LoRA run recorded 49.74 seconds at LoRA strength 1.0. These are individual demonstration runs, not a formal latency benchmark.
 
-| Setting | Base SD 1.5 | COCO LoRA |
-|---|---:|---:|
-| Resolution | 512 x 512 | 512 x 512 |
-| Steps | 20 | 20 |
-| Guidance | 6.0 | 6.0 |
-| Scheduler | `euler_a` | `euler_a` |
-| Seed | 69 | 69 |
-| LoRA strength | Not applicable | 1.0 |
-| Recorded generation time | 34.25 s | 49.74 s |
-
-These are individual demonstration runs, not a controlled latency benchmark or a new model-quality benchmark.
-
-The author confirmed that the temporary Gradio share URL `https://dfe798ad34dbd55cae.gradio.live` opened successfully on 20 December 2026. Gradio described the share URL as temporary, best-effort for up to one week. It depends on the local application process and machine remaining available. Do not describe it as permanent hosting; verify or regenerate it immediately before an evaluator needs access.
+The temporary public Gradio link was confirmed working on 20 December 2026. It is a temporary tunnel to the author's running machine, not permanent hosting. Recheck or regenerate the URL immediately before evaluation.
 
 ## Experimental findings retained
 
 - COCO V2 GAN semantic generation quality did not reach a competitive level.
-- The V2 baseline mean CLIP cosine was 0.22475; attention was 0.2016375, with the baseline winning all eight prompts.
+- V2 baseline mean CLIP cosine was 0.22475; attention was 0.2016375, with the baseline winning all eight prompts.
 - Base SD 1.5 mean CLIP cosine was 0.3142789351; COCO LoRA was 0.3100747857 over eight prompts and four seeds.
 - CLIP cosine is an alignment proxy, not a comprehensive perceptual metric.
 - Base SD 1.5 remains the recommended inference backend; COCO LoRA remains experimental.
 
-## Repository and artifact policy
+## Dependencies and reproducibility
 
-- Source code, configuration, tests and maintained documentation are stored in Git.
-- Raw COCO data, model weights, GAN checkpoints, LoRA adapters, caches and large generated run outputs remain outside Git.
-- The Showcase Runner does not start training implicitly and reports missing prerequisites as skipped rather than passed.
-- The showcase runner's PASS status means the defined stage validation completed; it does not imply generated images are semantically perfect.
+The project uses bounded dependency ranges rather than a single lock file. The CI workflow validates the current resolved dependency set on both operating systems and imports the optional LoRA dependencies. PyTorch remains installed separately because CPU and CUDA builds depend on the target machine.
 
-## Remaining submission actions
+For strict reproduction, record `pip freeze`, Python, PyTorch, CUDA, GPU model and the resolved Hugging Face model revision. A null model revision resolves to the current upstream revision and is not bit-for-bit reproducible indefinitely.
 
-The earlier repository-publication blocker is **closed**. The remaining external actions are:
+## Remaining external submission actions
 
-1. Compare the exact six-task `View Track Details` requirements in the internship portal against the deliverables. That dashboard rubric has not been supplied in this audit, so criterion-by-criterion compliance cannot be independently certified here.
-2. Complete the portal's required pre-submission confirmations and any required AI-assistance disclosure.
-3. Submit the repository, release links, final report and requested evidence through the official portal.
-4. Recheck the temporary Gradio URL immediately before evaluation, or provide a fresh one if the existing link has expired.
+The repository publication blocker is closed. Remaining work outside the source repository:
 
-Do not represent the temporary Gradio share URL as a permanent deployed service. Do not submit until the portal-specific checklist has been reviewed.
+1. Compare the six-task `View Track Details` rubric in the internship portal against the deliverables.
+2. Complete portal-specific pre-submission confirmations and any required AI-assistance disclosure.
+3. Submit repository, release links, final report and requested evidence through the official portal.
+4. Verify the temporary Gradio URL immediately before evaluation.
 
 ## References
 
 - Repository: https://github.com/Yash2822/text-to-image-generative-ai
 - Releases: https://github.com/Yash2822/text-to-image-generative-ai/releases
-- Main CI: https://github.com/Yash2822/text-to-image-generative-ai/actions/runs/50592173487
-- Official ElevanceSkills internship policy: https://www.elevanceskills.com/internship
+- CI workflow: https://github.com/Yash2822/text-to-image-generative-ai/actions/workflows/ci.yml
+- ElevanceSkills internship policy: https://www.elevanceskills.com/internship

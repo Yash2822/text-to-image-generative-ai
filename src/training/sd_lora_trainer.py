@@ -342,6 +342,9 @@ def train_sd_lora(
                 grad_norm = torch.nn.utils.clip_grad_norm_(
                     trainable_parameters, config.max_grad_norm
                 )
+                # Capture the rate used for this optimizer update before the
+                # scheduler advances to the next step.
+                learning_rate_used = float(optimizer.param_groups[0]["lr"])
                 scale_before = scaler.get_scale()
                 scaler.step(optimizer)
                 scaler.update()
@@ -370,7 +373,7 @@ def train_sd_lora(
                 row = {
                     "step": global_step,
                     "loss": float(loss.detach().cpu()),
-                    "learning_rate": optimizer.param_groups[0]["lr"],
+                    "learning_rate": learning_rate_used,
                     "grad_norm": float(torch.as_tensor(grad_norm).detach().cpu()),
                     "elapsed_seconds": round(elapsed, 3),
                 }

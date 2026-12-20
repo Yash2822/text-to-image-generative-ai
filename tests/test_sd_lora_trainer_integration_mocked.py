@@ -83,8 +83,8 @@ def test_mocked_training_exports_adapter_and_resumes(monkeypatch, tmp_path):
         resolution=64,
         max_train_samples=2,
         batch_size=1,
-        max_train_steps=2,
-        lr_warmup_steps=1,
+        max_train_steps=3,
+        lr_warmup_steps=2,
         rank=2,
         lora_alpha=2,
         save_every_steps=1,
@@ -112,13 +112,20 @@ def test_mocked_training_exports_adapter_and_resumes(monkeypatch, tmp_path):
         device=torch.device("cpu"),
         resume=False,
     )
-    assert summary["global_step"] == 2
+    assert summary["global_step"] == 3
     assert (output_dir / "adapter" / "pytorch_lora_weights.safetensors").is_file()
     assert (output_dir / "checkpoint_latest.pt").is_file()
 
+    import csv
+    with (output_dir / "metrics.csv").open(newline="", encoding="utf-8") as stream:
+        metric_rows = list(csv.DictReader(stream))
+    assert len(metric_rows) == 3
+    assert float(metric_rows[0]["learning_rate"]) == config.learning_rate * 0.5
+    assert float(metric_rows[1]["learning_rate"]) == config.learning_rate
+
     checkpoint = torch.load(output_dir / "checkpoint_latest.pt", map_location="cpu", weights_only=False)
     assert checkpoint["checkpoint_version"] == 3
-    assert checkpoint["global_step"] == 2
+    assert checkpoint["global_step"] == 3
 
     resumed = trainer_module.train_sd_lora(
         config=config,
@@ -127,4 +134,4 @@ def test_mocked_training_exports_adapter_and_resumes(monkeypatch, tmp_path):
         device=torch.device("cpu"),
         resume=True,
     )
-    assert resumed["global_step"] == 2
+    assert resumed["global_step"] == 3

@@ -187,12 +187,12 @@ The complete repository test suite was run in the user's Windows Python 3.10 vir
 
 ```text
 pytest -q
-332 passed in 39.55s
+349 passed in 28.07s
 ```
 
 This full-suite result includes the repository's Task 5 LoRA dataset, configuration, cache, trainer, inference and mocked integration coverage, plus the Gradio integration tests. It supersedes the earlier standalone package note that referred to 21 unit tests and a CPU-only validation environment; that earlier note described the initial package-validation environment, not the completed user's project environment.
 
-The user's environment completed the actual COCO LoRA training run and performed real Base SD 1.5 and LoRA generation through the Gradio application. The 332-test result is automated regression evidence and does not by itself certify every manual lifecycle scenario. Record backend switching, adapter strength-zero behavior, saved metadata and memory status in the Task 6 manual acceptance record when those exact checks have been confirmed.
+The user's environment completed the actual COCO LoRA training run and performed real Base SD 1.5 and LoRA generation through the Gradio application. The 349-test result is automated regression evidence and does not by itself certify every manual lifecycle scenario. Record backend switching, adapter strength-zero behavior, saved metadata and memory status in the Task 6 manual acceptance record when those exact checks have been confirmed.
 
 ## Limitations and next experiments
 

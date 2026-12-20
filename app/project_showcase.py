@@ -220,7 +220,7 @@ def collect_environment(device_request: str) -> dict[str, Any]:
         "device_requested": device_request,
         "packages": {
             name: _version(name)
-            for name in ("torch", "torchvision", "transformers", "diffusers", "gradio", "Pillow", "PyYAML")
+            for name in ("torch", "torchvision", "transformers", "diffusers", "accelerate", "peft", "datasets", "huggingface-hub", "safetensors", "gradio", "Pillow", "PyYAML", "numpy", "pandas", "matplotlib", "scikit-learn", "wandb", "pytest")
         },
     }
     try:
@@ -1053,7 +1053,10 @@ def run_showcase(args: argparse.Namespace) -> tuple[int, Path, list[StageResult]
     if args.launch_ui and interface is not None and not interrupted:
         print("Launching Gradio. Press Ctrl+C in this terminal to stop it.")
         interface.launch(share=False)
-    return (130 if interrupted else (1 if status == "FAILED" else 0)), run_dir, results
+    selected_results = [item for item in results if item.task in selected]
+    selected_stages_complete = all(item.status == "PASS" for item in selected_results)
+    exit_code = 130 if interrupted else (0 if selected_stages_complete else 1)
+    return exit_code, run_dir, results
 
 
 def _quick_gan_check(task: int, architecture: str, checkpoint_path: Path | None, run_dir: Path) -> StageResult:

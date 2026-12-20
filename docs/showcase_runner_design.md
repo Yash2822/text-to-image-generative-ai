@@ -1,6 +1,6 @@
 # Six-Task Showcase Runner: Implementation and Design Record
 
-**Status:** Implemented and committed in local release `v1.1.0` (`55461c3`).  
+**Status:** Implemented and published in GitHub release [`v1.1.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.1.0); the release tag retains its original commit (`55461c3`).  
 **Entry point:** `app/project_showcase.py`  
 **Configuration:** `configs/showcase.yaml`  
 **Tests:** `tests/test_project_showcase.py`
@@ -62,6 +62,9 @@ Each stage returns one of the following statuses:
 - `PARTIAL`: a bounded/representative operation completed but did not cover the full underlying dataset or acceptance scope.
 
 A missing checkpoint is not reported as `PASS`. A successful GAN sample-grid generation verifies the inference path, not semantic image quality. The Task 1 showcase is representative-sample validation and must not be confused with the original full COCO audit. The Gradio stage validates interface construction and configuration; the separate manual UI run is the evidence for interactive base/LoRA generation.
+
+The process exit code is `0` only when every selected task passes. A selected task marked `SKIPPED` or `PARTIAL` returns a non-zero exit code so automation cannot mistake an incomplete full run for a successful validation. Tasks omitted intentionally with `--only` are reported as skipped but are excluded from the selected-task exit-code decision.
+
 
 ## Recorded full execution
 
