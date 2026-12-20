@@ -10,7 +10,7 @@
 **Primary environment:** Windows, Python 3.10, NVIDIA GeForce RTX 3050 Laptop GPU (4 GB VRAM)  
 **Dataset:** MS COCO 2017  
 **Recorded Windows GPU regression:** 349 passed in 28.07 seconds (17 December 2026)  
-**Cross-platform CI:** Ubuntu and Windows tests; see the [GitHub Actions workflow](https://github.com/Yash2822/text-to-image-generative-ai/actions/workflows/ci.yml)  
+**Latest post-merge CI:** 355 passed on Ubuntu and 355 on Windows (20 December 2026; [run 50604657045](https://github.com/Yash2822/text-to-image-generative-ai/actions/runs/50604657045))  
 **Full showcase run:** All six stages passed (17 December 2026)
 
 ---
@@ -425,6 +425,7 @@ The showcase's Task 6 stage validates Gradio construction, supported backend reg
 | Six-task showcase | Full run completed with all six stages PASS |
 | Automated test suite | 349 passed in 28.07 seconds in the supplied Windows run |
 | Published GitHub releases | v1.0.0, v1.1.0 and v1.2.0 published; all three releases retain their immutable historical tag targets |
+| Post-merge cross-platform CI | 355 passed on Ubuntu and 355 passed on Windows (20 December 2026) |
 
 ### 9.5 External submission delivery status (20 December 2026)
 
@@ -433,7 +434,9 @@ The public GitHub publication blocker recorded in the earlier 18 December audit 
 - The public repository is available at [Yash2822/text-to-image-generative-ai](https://github.com/Yash2822/text-to-image-generative-ai).
 - The protected default branch `main` contains the completed six-task implementation, Showcase Runner, Gradio application, tests and final publication documentation. The v1.2.0 tag remains pinned to its release commit `37dc5f88e65cfc21987b9fecef6ddda18be43596`; later documentation follow-ups do not move the release tag.
 - All three GitHub Releases are published: [v1.0.0](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.0.0), [v1.1.0](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.1.0) and [v1.2.0](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.2.0). All three tags retain their recorded release targets; v1.2.0 is not intended to move with subsequent main-branch maintenance commits.
-- The required GitHub Actions workflow runs on both Ubuntu and Windows. The latest status is available from the [CI workflow page](https://github.com/Yash2822/text-to-image-generative-ai/actions/workflows/ci.yml).
+- PR #11 is merged. It adds bounded dependency ranges, LoRA-stack validation in CI, safer Showcase Runner exit-code semantics, missing-VAE regression tests, full key-package environment capture and accurate learning-rate logging in LoRA training metrics.
+- GitHub Actions run [50604657045](https://github.com/Yash2822/text-to-image-generative-ai/actions/runs/50604657045) passed on the merged main commit: 355 tests on Ubuntu and 355 on Windows. Each platform reports one upstream FastAPI/OpenTelemetry deprecation warning.
+- The five older Dependabot PRs (#4-#8) were closed as superseded by the consolidated dependency policy.
 
 The Gradio application was manually exercised through both supported backends on 20 December 2026. A temporary public share URL, `https://dfe798ad34dbd55cae.gradio.live`, was confirmed working by the project author on that date. This is a temporary Gradio tunnel, not permanent hosting. Gradio described it as best-effort for up to one week, and it requires the local application and machine to remain active. The URL must be rechecked or regenerated before an evaluator relies on it.
 
@@ -465,7 +468,7 @@ The most important result is not that every model improved. It is that the proje
 
 The application therefore uses base SD 1.5 as the recommended backend and retains the COCO LoRA as an experimental option. The GAN variants remain documented research artifacts rather than end-user generation choices.
 
-The six implementation work packages have been completed, the recorded Windows regression suite passed with 349 tests, and the supplementary Showcase Runner executed all six stages successfully using the saved model artifacts. The public repository contains the completed project on protected `main`; the three GitHub Releases `v1.0.0`, `v1.1.0` and `v1.2.0` are published with their historical tag targets preserved. Cross-platform GitHub Actions validates Ubuntu and Windows. The Gradio application was manually exercised through Base SD 1.5 and the experimental COCO LoRA; a temporary public share URL was also tested, but it is not permanent hosting. The remaining work is portal-specific checklist verification and final submission, not further model development.
+The six implementation work packages have been completed, the recorded Windows regression suite passed with 349 tests, and the supplementary Showcase Runner executed all six stages successfully using the saved model artifacts. The public repository contains the completed project on protected `main`; the three GitHub Releases `v1.0.0`, `v1.1.0` and `v1.2.0` are published with their historical tag targets preserved. PR #11 completed the final stabilization pass. Post-merge CI passed with 355 tests on Ubuntu and 355 on Windows. The Gradio application was manually exercised through Base SD 1.5 and the experimental COCO LoRA; a temporary public share URL was also tested, but it is not permanent hosting. The remaining work is portal-specific checklist verification and final submission, not further model development.
 
 ---
 
