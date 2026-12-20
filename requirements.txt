@@ -6,7 +6,7 @@ pandas>=2.0
 pyyaml>=6.0
 
 # Hugging Face (Task 2 onward: tokenization, embeddings, diffusers)
-transformers>=4.35
+transformers>=5.20.2
 diffusers>=0.25
 accelerate>=0.25
 
