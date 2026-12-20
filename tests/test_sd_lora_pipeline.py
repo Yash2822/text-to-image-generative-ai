@@ -107,6 +107,36 @@ def test_adapter_loads_with_safetensors_and_vae_slicing(fake_diffusers, tmp_path
     assert generator.current_scheduler == "euler_a"
 
 
+def test_lora_initialization_tolerates_pipeline_without_vae(monkeypatch, tmp_path):
+    adapter = make_adapter(tmp_path)
+
+    def fake_from_pretrained(cls, model_id, **kwargs):
+        pipe = FakePipe()
+        del pipe.vae
+        return pipe
+
+    monkeypatch.setattr(
+        diffusers.StableDiffusionPipeline,
+        "from_pretrained",
+        classmethod(fake_from_pretrained),
+    )
+    monkeypatch.setattr(
+        lp,
+        "SCHEDULER_MAP",
+        {name: FakeScheduler for name in lp.SCHEDULER_MAP},
+    )
+
+    generator = lp.StableDiffusionLoRAGenerator(
+        pretrained_model_id="stable-diffusion-v1-5/stable-diffusion-v1-5",
+        adapter_dir=adapter,
+        device="cpu",
+    )
+
+    assert generator.device.type == "cpu"
+    assert generator.offload_strategy == "none"
+    assert generator.current_scheduler == "euler_a"
+
+
 def test_lora_generation_uses_scale_and_returns_reproducibility_metadata(
     fake_diffusers, tmp_path
 ):
