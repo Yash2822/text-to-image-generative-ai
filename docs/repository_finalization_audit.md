@@ -8,7 +8,7 @@
 
 ## Executive result
 
-The repository-publication blocker recorded on 18 December has been resolved. The public default branch contains the completed six-task implementation, Showcase Runner, Gradio application, test suite and project documentation. Pull requests #9 and #10 are merged. Releases v1.0.0, v1.1.0 and v1.2.0 are published.
+The repository-publication blocker recorded on 18 December has been resolved. The public default branch contains the completed six-task implementation, Showcase Runner, Gradio application, test suite and project documentation. Pull requests #9, #10 and #11 are merged. Releases v1.0.0, v1.1.0 and v1.2.0 are published. The five standalone Dependabot update PRs (#4-#8) were closed as superseded by the consolidated dependency policy in PR #11.
 
 The v1.2.0 tag is an immutable release snapshot at commit `37dc5f88e65cfc21987b9fecef6ddda18be43596`. Later documentation-only maintenance commits advance `main`; they do not move or replace the published release tag.
 
@@ -64,9 +64,21 @@ The Showcase Runner's `PASS` means its declared stage checks completed. It is no
 
 The recorded Windows hardware-environment regression run on 17 December 2026 completed with **349 passed in 28.07 seconds**.
 
-The GitHub Actions workflow runs the complete test suite on both Ubuntu and Windows using Python 3.10 and CPU PyTorch. The final quality pass extends CI to install the optional LoRA dependencies, verify the dependency graph, import the LoRA stack and exercise both application CLI help paths before running the suite.
+The post-merge GitHub Actions run on 20 December 2026 completed with **355 passed on Ubuntu and 355 passed on Windows** ([run 50604657045](https://github.com/Yash2822/text-to-image-generative-ai/actions/runs/50604657045)). Each platform reported one upstream FastAPI/OpenTelemetry deprecation warning. There were no failed tests or dependency-check failures.
+
+The GitHub Actions workflow runs the complete test suite on both platforms using Python 3.10 and CPU PyTorch. It installs the optional Task 5 LoRA dependencies, validates the dependency graph with `pip check`, imports the LoRA stack and checks both application CLI entry points before running the tests.
 
 Current CI status is visible at the [GitHub Actions workflow](https://github.com/Yash2822/text-to-image-generative-ai/actions/workflows/ci.yml). CI validates automated behaviour and import compatibility; it does not replace CUDA inference, a full COCO audit or image-quality evaluation.
+
+## Stabilization changes included in PR #11
+
+- Dependency constraints now use bounded compatibility ranges aligned with the tested application stack; PyTorch remains a separate machine-specific CPU/CUDA installation.
+- Both CI operating systems install the optional LoRA training dependencies and run dependency-consistency/import/CLI checks.
+- Showcase Runner exit codes now fail when a task selected for execution is skipped, partial or failed. Tasks intentionally excluded through `--only` remain visibly skipped but do not fail the selected subset.
+- Regression tests cover Base and LoRA pipeline initialization when a mocked Diffusers pipeline has no VAE attribute, the previously encountered `FakePipe.vae` failure case.
+- Showcase environment metadata captures the key data, inference and LoRA training packages.
+- LoRA training CSV logs now record the learning rate used by the optimizer update rather than the scheduler's next-step learning rate. A warm-up integration test covers this behaviour.
+- Documentation now distinguishes the immutable v1.2.0 tag from later main-branch maintenance commits and explains temporary Gradio sharing and the Windows FRPC security caveat.
 
 ## Application demonstration
 
