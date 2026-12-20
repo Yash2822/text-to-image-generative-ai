@@ -10,7 +10,7 @@ The repository deliberately preserves experimental outcomes, including models th
 **Latest published release:** [`v1.2.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.2.0) (20 December 2026)  
 **Published releases:** [`v1.0.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.0.0) · [`v1.1.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.1.0) · [`v1.2.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.2.0)  
 **v1.2.0 release commit:** `37dc5f88e65cfc21987b9fecef6ddda18be43596`  
-**Latest post-merge CI:** 355 passed on Ubuntu and 355 on Windows (20 December 2026; [run 50604657045](https://github.com/Yash2822/text-to-image-generative-ai/actions/runs/50604657045)).  
+**Post-PR #12 main CI:** 355 passed on Ubuntu and 355 on Windows (20 December 2026; [run 50606212062](https://github.com/Yash2822/text-to-image-generative-ai/actions/runs/50606212062)).  
 **Recorded GPU regression:** 349 tests passed in 28.07 seconds on the Windows RTX 3050 environment (17 December 2026).
 
 > **Research status:** The six implementation work packages have been developed and evaluated. The COCO GAN experiments did not achieve competitive semantic image quality, the attention variant did not outperform its baseline, and the COCO LoRA did not demonstrate an aggregate improvement over base SD 1.5. These findings are documented rather than hidden.
@@ -319,7 +319,7 @@ The LoRA comparison used 8 prompts × 4 seeds per model, 25 inference steps, 512
 
 The recorded Windows hardware-environment regression run on **17 December 2026** completed with 349 tests passing in 28.07 seconds.
 
-The GitHub Actions workflow runs the complete automated suite on both Ubuntu and Windows using Python 3.10 and CPU PyTorch. It installs the Task 5 LoRA dependencies, runs `pip check`, imports the model/application dependencies and verifies both application command-line entry points. The post-merge run on 20 December 2026 completed with **355 passed on Ubuntu and 355 passed on Windows** ([run 50604657045](https://github.com/Yash2822/text-to-image-generative-ai/actions/runs/50604657045)). See the [live workflow history](https://github.com/Yash2822/text-to-image-generative-ai/actions/workflows/ci.yml).
+The GitHub Actions workflow runs the complete automated suite on both Ubuntu and Windows using Python 3.10 and CPU PyTorch. It installs the Task 5 LoRA dependencies, runs `pip check`, imports the model/application dependencies and verifies both application command-line entry points. The main-branch run after PR #12 merged on 20 December 2026 completed with **355 passed on Ubuntu and 355 passed on Windows** ([run 50606212062](https://github.com/Yash2822/text-to-image-generative-ai/actions/runs/50606212062)). See the [live workflow history](https://github.com/Yash2822/text-to-image-generative-ai/actions/workflows/ci.yml).
 
 The test environment selects Matplotlib's non-interactive Agg backend through `tests/conftest.py`, so plotting tests do not depend on a working local Tk/Tcl installation. This setting is test-only and does not change the application's normal plotting backend.
 
@@ -349,7 +349,7 @@ The 18 December PDF is retained as the original report snapshot. Read the 20 Dec
 
 ## Release status and extension boundary
 
-The six assigned work packages are implemented and evaluated. The supplementary Six-Task Showcase Runner is included in this repository because it demonstrates and validates those same six work packages; it does not introduce a seventh model-development task.
+The six assigned work packages are implemented and evaluated. The supplementary Six-Task Showcase Runner is included in this repository because it demonstrates and validates those same six work packages; it does not introduce a seventh model-development task. PR #11 contains the final project stabilization changes; PR #12 synchronizes the final verified delivery documentation.
 
 All three GitHub Releases are published:
 
