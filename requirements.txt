@@ -1,26 +1,27 @@
-# Corepi
-numpy>=1.24
-pandas>=2.0
+# Core dependencies
+numpy>=1.24,<3
+pandas>=2.0,<4
 
-# Config
-pyyaml>=6.0
+# Configuration
+pyyaml>=6.0,<7
 
-# Hugging Face (Task 2 onward: tokenization, embeddings, diffusers)
-transformers>=4.35
-diffusers>=0.25
-accelerate>=0.25
+# Hugging Face model and data stack
+# Minimums reflect the versions used by the final Windows application and CI.
+transformers>=5.14.1,<6
+diffusers>=0.39.0,<0.40
+accelerate>=1.15.0,<2
+datasets>=5.2.0,<6
 
-# Data / visualization (Task 1: dataset analysis)
-matplotlib>=3.7
-pillow>=10.0
-datasets>=2.15
-scikit-learn>=1.3
+# Data and visualization
+matplotlib>=3.7,<4
+pillow>=10.0,<13
+scikit-learn>=1.3,<2
 
-# Experiment tracking (introduced at Task 3)
-wandb>=0.16
+# Experiment tracking
+wandb>=0.16,<1
 
 # Application UI
-gradio>=4.0
+gradio>=6.22.0,<7
 
-# Dev / testing
-pytest>=7.4
+# Development and testing
+pytest>=7.4,<10
