@@ -9,9 +9,9 @@ The repository deliberately preserves experimental outcomes, including models th
 **Public source repository:** https://github.com/Yash2822/text-to-image-generative-ai  
 **Latest published release:** [`v1.2.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.2.0) (20 December 2026)  
 **Published releases:** [`v1.0.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.0.0) · [`v1.1.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.1.0) · [`v1.2.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.2.0)  
-**Latest main commit:** `37dc5f88e65cfc21987b9fecef6ddda18be43596`  
-**GitHub Actions:** Ubuntu and Windows CI passed on 20 December 2026 ([run 50592173487](https://github.com/Yash2822/text-to-image-generative-ai/actions/runs/50592173487)).  
-**Latest recorded Windows regression run:** 349 passed in 28.07 seconds (17 December 2026).
+**v1.2.0 release commit:** `37dc5f88e65cfc21987b9fecef6ddda18be43596`  
+**Cross-platform CI:** Ubuntu and Windows checks are required; see the [live workflow history](https://github.com/Yash2822/text-to-image-generative-ai/actions/workflows/ci.yml).  
+**Recorded GPU regression:** 349 tests passed in 28.07 seconds on the Windows RTX 3050 environment (17 December 2026).
 
 > **Research status:** The six implementation work packages have been developed and evaluated. The COCO GAN experiments did not achieve competitive semantic image quality, the attention variant did not outperform its baseline, and the COCO LoRA did not demonstrate an aggregate improvement over base SD 1.5. These findings are documented rather than hidden.
 
@@ -359,6 +359,6 @@ All three GitHub Releases are published:
 
 - [`v1.0.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.0.0): six-task implementation. The existing tag points to commit `8f6ffe2416316fdb5fb196ee743617b47571ed25`.
 - [`v1.1.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.1.0): Six-Task Showcase Runner. The existing tag points to commit `55461c313a2c26863afd8b7c3b986ca696d7ae82`.
-- [`v1.2.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.2.0): opt-in temporary Gradio sharing and application/documentation improvements. The tag points to the current `main` commit `37dc5f88e65cfc21987b9fecef6ddda18be43596`.
+- [`v1.2.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.2.0): opt-in temporary Gradio sharing and application/documentation improvements. The tag points to immutable release commit `37dc5f88e65cfc21987b9fecef6ddda18be43596`.
 
-The default `main` branch is current, protected and contains the completed project. GitHub Actions CI passed on both Ubuntu and Windows for that commit. Keep model weights, generated artifacts and COCO data outside Git. The Model Comparison Lab and a controlled LoRA V2 investigation remain intentionally deferred until after the internship submission so the assessed scope remains focused and the validated baseline stays reproducible.
+The v1.2.0 tag is an immutable release snapshot. Documentation and maintenance commits may advance `main` without moving or retagging the published release. The protected `main` branch contains the completed project plus subsequent documentation and maintenance follow-ups. Keep model weights, generated artifacts and COCO data outside Git. The Model Comparison Lab and a controlled LoRA V2 investigation remain intentionally deferred until after the internship submission so the assessed scope remains focused and the validated baseline stays reproducible.
