@@ -10,7 +10,7 @@
 
 The repository-publication blocker recorded on 18 December has been resolved. The public default branch contains the completed six-task implementation, Showcase Runner, Gradio application, test suite and project documentation. Pull requests #9, #10 and #11 are merged. Releases v1.0.0, v1.1.0 and v1.2.0 are published. The five standalone Dependabot update PRs (#4-#8) were closed as superseded by the consolidated dependency policy in PR #11.
 
-The v1.2.0 tag is an immutable release snapshot at commit `37dc5f88e65cfc21987b9fecef6ddda18be43596`. Later documentation-only maintenance commits advance `main`; they do not move or replace the published release tag.
+The v1.2.0 tag is an immutable release snapshot at commit `37dc5f88e65cfc21987b9fecef6ddda18be43596`. Later code, dependency, testing and documentation maintenance commits advance `main`; they do not move or replace the published release tag.
 
 ## Current repository and release state
 
@@ -21,6 +21,8 @@ The v1.2.0 tag is an immutable release snapshot at commit `37dc5f88e65cfc21987b9
 | Branch protection | Enabled on `main` |
 | PR #9 | Merged; adds opt-in temporary Gradio sharing |
 | PR #10 | Merged; corrects publication and submission status documentation |
+| PR #11 | Merged; final dependency, CI, Showcase Runner, regression-test and LoRA-metrics stabilization |
+| Superseded Dependabot PRs | #4-#8 closed after the consolidated dependency policy was merged |
 | Latest release | [v1.2.0](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.2.0) |
 
 ### Published release targets
