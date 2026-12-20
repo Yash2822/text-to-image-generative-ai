@@ -6,6 +6,7 @@ all browser sessions.
 """
 from __future__ import annotations
 
+import argparse
 import gc
 import math
 import os
@@ -538,12 +539,27 @@ class StableDiffusionUI:
         return interface
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    """Start the app locally by default, with opt-in temporary sharing."""
+    parser = argparse.ArgumentParser(
+        description="Run the Stable Diffusion Gradio application."
+    )
+    parser.add_argument(
+        "--share",
+        action="store_true",
+        help=(
+            "Create a temporary public Gradio link. The application still runs "
+            "on this machine; this is not permanent hosting."
+        ),
+    )
+    args = parser.parse_args(argv)
+
     config = load_config("configs/sd_baseline.yaml")
     ui = StableDiffusionUI(base_config=config.inference)
     interface = ui.create_interface()
     interface.queue(max_size=2, default_concurrency_limit=1).launch(
-        theme=gr.themes.Soft()
+        theme=gr.themes.Soft(),
+        share=args.share,
     )
 
 
