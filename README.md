@@ -124,7 +124,7 @@ python -c "import torch; print('PyTorch:', torch.__version__); print('CUDA:', to
 python -m pytest tests/ -q
 ```
 
-The requirements files specify minimum versions rather than a fully locked environment. For strict reproduction, capture the actual environment with `pip freeze` and record the PyTorch/CUDA build and GPU model.
+The requirements files use bounded compatibility ranges rather than a complete lock file. PyTorch is installed separately for the selected CPU/CUDA profile. For strict reproduction, capture the environment with `pip freeze` and record the PyTorch/CUDA build, GPU model and resolved model revision.
 
 ## Dataset setup
 
@@ -317,19 +317,15 @@ The LoRA comparison used 8 prompts × 4 seeds per model, 25 inference steps, 512
 
 ## Testing
 
-The latest complete regression run was completed on **17 December 2026** in the project's Windows Python 3.10 virtual environment:
+The recorded Windows hardware-environment regression run on **17 December 2026** completed with 349 tests passing in 28.07 seconds.
 
-```text
-python -m pytest -q
-349 passed in 28.07s
-```
+The GitHub Actions workflow runs the complete automated suite on both Ubuntu and Windows using Python 3.10 and CPU PyTorch. The current workflow also installs the Task 5 LoRA dependencies, runs `pip check`, imports the model/application dependencies and verifies both application command-line entry points. See the [live CI workflow history](https://github.com/Yash2822/text-to-image-generative-ai/actions/workflows/ci.yml).
 
-The expanded suite includes the original unit tests, configuration checks, mocked Gradio/base/LoRA integration tests and the Showcase Runner tests. The test environment selects Matplotlib's non-interactive Agg backend through `tests/conftest.py`, so plotting tests do not depend on a working local Tk/Tcl installation. This setting is test-only and does not change the application's normal plotting backend.
+The test environment selects Matplotlib's non-interactive Agg backend through `tests/conftest.py`, so plotting tests do not depend on a working local Tk/Tcl installation. This setting is test-only and does not change the application's normal plotting backend.
 
-The latest recorded Windows run on 17 December 2026 completed with **349 passed in 28.07 seconds**. The full Showcase Runner run `20261217_234017_eba77922` also completed with all six stages marked `PASS` on the RTX 3050 Laptop GPU. Task 1 in that showcase used representative image samples; it did not repeat the full COCO audit.
+The full Showcase Runner run `20261217_234017_eba77922` completed with all six stages marked `PASS` on the RTX 3050 Laptop GPU. Task 1 in that showcase used representative image samples; it did not repeat the full COCO audit.
 
 A green unit-test suite does not replace a full COCO dataset audit, GPU inference checks, or evaluation of generated-image quality. Record the Python, PyTorch, CUDA and GPU versions when reproducing the target-machine run.
-
 ## Reproducibility and limitations
 
 - The COCO dataset and model weights are not redistributed in this repository.
