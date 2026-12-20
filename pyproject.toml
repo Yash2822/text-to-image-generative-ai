@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "text-to-image-project"
-version = "1.1.0"
-description = "Modular text-to-image generation project exploring conditional GANs, attention mechanisms, and latent diffusion."
+version = "1.2.0"
+description = "Modular COCO 2017 text-to-image generation project featuring CLIP, conditional GANs, attention mechanisms, Stable Diffusion 1.5 LoRA, evaluation and a Gradio application."
 readme = "README.md"
 requires-python = ">=3.10"
 
