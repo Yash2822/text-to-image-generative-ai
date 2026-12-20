@@ -163,7 +163,7 @@ def test_run_showcase_handles_stage_results_and_tuple_results(monkeypatch, tmp_p
     )
     code, run_dir, results = showcase.run_showcase(args)
 
-    assert code == 0
+    assert code == 1  # Selected tasks were skipped/partial, so this run is not complete.
     assert len(results) == 6
     assert results[2].status == "SKIPPED"
     assert results[4].status == "PARTIAL"
@@ -191,3 +191,38 @@ def test_launch_ui_requires_task_six_to_be_selected():
     )
     with pytest.raises(ValueError, match="requires Task 6"):
         run_showcase(args)
+
+def test_run_showcase_succeeds_when_only_selected_stages_pass(monkeypatch, tmp_path):
+    from argparse import Namespace
+    import app.project_showcase as showcase
+
+    now = "2026-12-17T00:00:00+00:00"
+
+    def result(task, status="PASS"):
+        return StageResult(task, f"Task {task}", status, f"Task {task} message", now, now, 0.01)
+
+    monkeypatch.setattr(showcase, "_write_environment", lambda run_dir, device: {"python": "3.10", "device_requested": device})
+    monkeypatch.setattr(showcase, "_run_task1", lambda *args: result(1))
+    monkeypatch.setattr(showcase, "_run_task2", lambda *args: result(2))
+    monkeypatch.setattr(showcase, "_run_task6", lambda *args: (result(6), object()))
+
+    args = Namespace(
+        profile="quick",
+        config=PROJECT_ROOT / "configs" / "showcase.yaml",
+        device="cpu",
+        output_root=tmp_path,
+        image_checks=None,
+        gan_baseline_checkpoint=None,
+        gan_attention_checkpoint=None,
+        adapter_dir=None,
+        only="1,2,6",
+        launch_ui=False,
+    )
+    code, run_dir, results = showcase.run_showcase(args)
+
+    assert code == 0
+    assert [item.status for item in results if item.task in {1, 2, 6}] == ["PASS", "PASS", "PASS"]
+    assert all(item.status == "SKIPPED" for item in results if item.task in {3, 4, 5})
+    summary = json.loads((run_dir / "summary.json").read_text(encoding="utf-8"))
+    assert summary["overall_status"] == "COMPLETED_WITH_SKIPS"
+
