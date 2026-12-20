@@ -10,7 +10,7 @@
 **Primary environment:** Windows, Python 3.10, NVIDIA GeForce RTX 3050 Laptop GPU (4 GB VRAM)  
 **Dataset:** MS COCO 2017  
 **Recorded Windows GPU regression:** 349 passed in 28.07 seconds (17 December 2026)  
-**Post-PR #12 main CI:** 355 passed on Ubuntu and 355 on Windows (20 December 2026; [run 50606212062](https://github.com/Yash2822/text-to-image-generative-ai/actions/runs/50606212062))  
+**Post-PR #14 main CI:** 355 passed on Ubuntu and 355 on Windows (20 December 2026; [run 50608965396](https://github.com/Yash2822/text-to-image-generative-ai/actions/runs/50608965396))  
 **Full showcase run:** All six stages passed (17 December 2026)
 
 ---
@@ -436,7 +436,7 @@ The public GitHub publication blocker recorded in the earlier 18 December audit 
 - All three GitHub Releases are published: [v1.0.0](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.0.0), [v1.1.0](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.1.0) and [v1.2.0](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.2.0). All three tags retain their recorded release targets; v1.2.0 is not intended to move with subsequent main-branch maintenance commits.
 - PR #11 is merged. It adds bounded dependency ranges, LoRA-stack validation in CI, safer Showcase Runner exit-code semantics, missing-VAE regression tests, full key-package environment capture and accurate learning-rate logging in LoRA training metrics.
 - PR #12 is merged and synchronizes the final public README, repository audit and engineering-report delivery addendum.
-- GitHub Actions run [50606212062](https://github.com/Yash2822/text-to-image-generative-ai/actions/runs/50606212062), run on protected `main` after PR #12 merged, passed: 355 tests on Ubuntu and 355 on Windows. Each platform reports one upstream FastAPI/OpenTelemetry deprecation warning.
+- GitHub Actions run [50608965396](https://github.com/Yash2822/text-to-image-generative-ai/actions/runs/50608965396), run on protected `main` after PR #14 merged, passed: 355 tests on Ubuntu and 355 on Windows. Each platform reports one upstream FastAPI/OpenTelemetry deprecation warning.
 - The five older Dependabot PRs (#4-#8) were closed as superseded by the consolidated dependency policy. No open pull requests remained after stabilization.
 
 The Gradio application was manually exercised through both supported backends on 20 December 2026. A temporary public share URL, `https://dfe798ad34dbd55cae.gradio.live`, was confirmed working by the project author on that date. This is a temporary Gradio tunnel, not permanent hosting. Gradio described it as best-effort for up to one week, and it requires the local application and machine to remain active. The URL must be rechecked or regenerated before an evaluator relies on it.
@@ -469,7 +469,7 @@ The most important result is not that every model improved. It is that the proje
 
 The application therefore uses base SD 1.5 as the recommended backend and retains the COCO LoRA as an experimental option. The GAN variants remain documented research artifacts rather than end-user generation choices.
 
-The six implementation work packages have been completed, the recorded Windows regression suite passed with 349 tests, and the supplementary Showcase Runner executed all six stages successfully using the saved model artifacts. The public repository contains the completed project on protected `main`; the three GitHub Releases `v1.0.0`, `v1.1.0` and `v1.2.0` are published with their historical tag targets preserved. PR #11 completed the final stabilization pass. Post-merge CI passed with 355 tests on Ubuntu and 355 on Windows. The Gradio application was manually exercised through Base SD 1.5 and the experimental COCO LoRA; a temporary public share URL was also tested, but it is not permanent hosting. The remaining work is portal-specific checklist verification and final submission, not further model development.
+The six implementation work packages have been completed, the recorded Windows regression suite passed with 349 tests, and the supplementary Showcase Runner executed all six stages successfully using the saved model artifacts. The public repository contains the completed project on protected `main`; the three GitHub Releases `v1.0.0`, `v1.1.0` and `v1.2.0` are published with their historical tag targets preserved. PR #11 completed the final stabilization pass. PR #14 updated the publication addendum. The post-PR #14 CI run passed with 355 tests on Ubuntu and 355 on Windows. The Gradio application was manually exercised through Base SD 1.5 and the experimental COCO LoRA; a temporary public share URL was also tested, but it is not permanent hosting. The remaining work is portal-specific checklist verification and final submission, not further model development.
 
 ---
 

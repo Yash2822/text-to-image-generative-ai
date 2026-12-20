@@ -8,7 +8,7 @@
 
 ## Executive result
 
-The repository-publication blocker recorded on 18 December has been resolved. The public default branch contains the completed six-task implementation, Showcase Runner, Gradio application, test suite and project documentation. Pull requests #9, #10, #11 and #12 are merged. PR #11 contains final project stabilization changes; PR #12 synchronizes the final delivery documentation and addendum. Releases v1.0.0, v1.1.0 and v1.2.0 are published. The five standalone Dependabot update PRs (#4-#8) were closed as superseded by the consolidated dependency policy in PR #11.
+The repository-publication blocker recorded on 18 December has been resolved. The public default branch contains the completed six-task implementation, Showcase Runner, Gradio application, test suite and project documentation. Pull requests #9, #10, #11, #12, #13 and #14 are merged. PR #11 contains final project stabilization changes; PR #12 synchronizes the delivery documentation, PR #13 corrects earlier CI references, and PR #14 updates the publication addendum. Releases v1.0.0, v1.1.0 and v1.2.0 are published. The five standalone Dependabot update PRs (#4-#8) were closed as superseded by the consolidated dependency policy in PR #11.
 
 The v1.2.0 tag is an immutable release snapshot at commit `37dc5f88e65cfc21987b9fecef6ddda18be43596`. Later code, dependency, testing and documentation maintenance commits advance `main`; they do not move or replace the published release tag.
 
@@ -22,7 +22,9 @@ The v1.2.0 tag is an immutable release snapshot at commit `37dc5f88e65cfc21987b9
 | PR #9 | Merged; adds opt-in temporary Gradio sharing |
 | PR #10 | Merged; corrects publication and submission status documentation |
 | PR #11 | Merged; final dependency, CI, Showcase Runner, regression-test and LoRA-metrics stabilization |
-| PR #12 | Merged; synchronizes final publication status, readiness audit and engineering-report addendum |
+| PR #12 | Merged; synchronizes final publication status and engineering-report addendum |
+| PR #13 | Merged; corrects CI references in publication documentation |
+| PR #14 | Merged; updates the publication addendum PDF to the latest main CI result |
 | Superseded Dependabot PRs | #4-#8 closed after the consolidated dependency policy was merged |
 | Open pull requests | None after the final stabilization review |
 | Latest release | [v1.2.0](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.2.0) |
@@ -68,7 +70,7 @@ The Showcase Runner's `PASS` means its declared stage checks completed. It is no
 
 The recorded Windows hardware-environment regression run on 17 December 2026 completed with **349 passed in 28.07 seconds**.
 
-The GitHub Actions run on protected `main` after PR #12 merged on 20 December 2026 completed with **355 passed on Ubuntu and 355 passed on Windows** ([run 50606212062](https://github.com/Yash2822/text-to-image-generative-ai/actions/runs/50606212062)). Each platform reported one upstream FastAPI/OpenTelemetry deprecation warning. There were no failed tests or dependency-check failures.
+The GitHub Actions run on protected `main` after PR #14 merged on 20 December 2026 completed with **355 passed on Ubuntu and 355 passed on Windows** ([run 50608965396](https://github.com/Yash2822/text-to-image-generative-ai/actions/runs/50608965396)). Each platform reported one upstream FastAPI/OpenTelemetry deprecation warning. There were no failed tests or dependency-check failures.
 
 The GitHub Actions workflow runs the complete test suite on both platforms using Python 3.10 and CPU PyTorch. It installs the optional Task 5 LoRA dependencies, validates the dependency graph with `pip check`, imports the LoRA stack and checks both application CLI entry points before running the tests.
 
