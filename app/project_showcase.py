@@ -220,7 +220,7 @@ def collect_environment(device_request: str) -> dict[str, Any]:
         "device_requested": device_request,
         "packages": {
             name: _version(name)
-            for name in ("torch", "torchvision", "transformers", "diffusers", "gradio", "Pillow", "PyYAML")
+            for name in ("torch", "torchvision", "transformers", "diffusers", "accelerate", "peft", "datasets", "gradio", "Pillow", "PyYAML", "numpy")
         },
     }
     try:
