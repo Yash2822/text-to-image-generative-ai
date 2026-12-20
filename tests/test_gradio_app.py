@@ -368,3 +368,61 @@ def test_fractional_generation_parameters_are_rejected(
     assert FakeGenerator.instances[-1].generate_calls == []
     assert gallery == []
     assert history == []
+
+
+def test_main_defaults_to_local_only(monkeypatch):
+    launch_calls = []
+
+    class FakeInterface:
+        def queue(self, **kwargs):
+            return self
+
+        def launch(self, **kwargs):
+            launch_calls.append(kwargs)
+
+    class FakeUI:
+        def __init__(self, base_config):
+            self.base_config = base_config
+
+        def create_interface(self):
+            return FakeInterface()
+
+    fake_config = SimpleNamespace(inference=InferenceConfig())
+
+    monkeypatch.setattr(app, "load_config", lambda path: fake_config)
+    monkeypatch.setattr(app, "StableDiffusionUI", FakeUI)
+    monkeypatch.setattr(app.gr, "themes", SimpleNamespace(Soft=lambda: "soft"))
+
+    app.main([])
+
+    assert len(launch_calls) == 1
+    assert launch_calls[0]["share"] is False
+
+
+def test_main_enables_temporary_sharing_only_with_flag(monkeypatch):
+    launch_calls = []
+
+    class FakeInterface:
+        def queue(self, **kwargs):
+            return self
+
+        def launch(self, **kwargs):
+            launch_calls.append(kwargs)
+
+    class FakeUI:
+        def __init__(self, base_config):
+            self.base_config = base_config
+
+        def create_interface(self):
+            return FakeInterface()
+
+    fake_config = SimpleNamespace(inference=InferenceConfig())
+
+    monkeypatch.setattr(app, "load_config", lambda path: fake_config)
+    monkeypatch.setattr(app, "StableDiffusionUI", FakeUI)
+    monkeypatch.setattr(app.gr, "themes", SimpleNamespace(Soft=lambda: "soft"))
+
+    app.main(["--share"])
+
+    assert len(launch_calls) == 1
+    assert launch_calls[0]["share"] is True
