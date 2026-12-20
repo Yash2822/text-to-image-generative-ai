@@ -6,7 +6,7 @@
 **Program:** ElevanceSkills Internship Program
 
 **Project status:** Completed six-task implementation with successful full showcase execution  
-**Project release:** v1.2.0 (published GitHub release, 20 December 2026)  
+**Project release:** v1.2.0 (published GitHub release; immutable tag target `37dc5f88`, 20 December 2026)  
 **Primary environment:** Windows, Python 3.10, NVIDIA GeForce RTX 3050 Laptop GPU (4 GB VRAM)  
 **Dataset:** MS COCO 2017  
 **Latest automated test run:** 349 passed in 28.07 seconds (17 December 2026)  
@@ -423,22 +423,24 @@ The showcase's Task 6 stage validates Gradio construction, supported backend reg
 | Gradio base/LoRA integration | Both backends manually exercised; backend lifecycle and error handling covered by tests |
 | Six-task showcase | Full run completed with all six stages PASS |
 | Automated test suite | 349 passed in 28.07 seconds in the supplied Windows run |
-| Published GitHub releases | v1.0.0, v1.1.0 and v1.2.0 published; v1.0.0/v1.1.0 retain historical target commits and v1.2.0 targets current main |
+| Published GitHub releases | v1.0.0, v1.1.0 and v1.2.0 published; all three releases retain their immutable historical tag targets |
 
 ### 9.5 External submission delivery status (20 December 2026)
 
 The public GitHub publication blocker recorded in the earlier 18 December audit has been resolved.
 
 - The public repository is available at [Yash2822/text-to-image-generative-ai](https://github.com/Yash2822/text-to-image-generative-ai).
-- The protected default branch `main` points to commit `37dc5f88e65cfc21987b9fecef6ddda18be43596`, containing the completed six-task implementation, Showcase Runner, Gradio application and documentation.
-- All three GitHub Releases are published: [v1.0.0](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.0.0), [v1.1.0](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.1.0) and [v1.2.0](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.2.0). The original v1.0.0 and v1.1.0 tag targets were preserved; v1.2.0 points to the current main commit.
-- GitHub Actions run [50592173487](https://github.com/Yash2822/text-to-image-generative-ai/actions/runs/50592173487) completed successfully on both Ubuntu and Windows for the current main commit.
+- The protected default branch `main` contains the completed six-task implementation, Showcase Runner, Gradio application, tests and final publication documentation. The v1.2.0 tag remains pinned to its release commit `37dc5f88e65cfc21987b9fecef6ddda18be43596`; later documentation follow-ups do not move the release tag.
+- All three GitHub Releases are published: [v1.0.0](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.0.0), [v1.1.0](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.1.0) and [v1.2.0](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.2.0). All three tags retain their recorded release targets; v1.2.0 is not intended to move with subsequent main-branch maintenance commits.
+- The required GitHub Actions workflow runs on both Ubuntu and Windows. The latest status is available from the [CI workflow page](https://github.com/Yash2822/text-to-image-generative-ai/actions/workflows/ci.yml).
 
 The Gradio application was manually exercised through both supported backends on 20 December 2026. A temporary public share URL, `https://dfe798ad34dbd55cae.gradio.live`, was confirmed working by the project author on that date. This is a temporary Gradio tunnel, not permanent hosting. Gradio described it as best-effort for up to one week, and it requires the local application and machine to remain active. The URL must be rechecked or regenerated before an evaluator relies on it.
 
 The matched manual Base SD 1.5 and COCO LoRA demonstration used 512 x 512 resolution, 20 steps, guidance 6.0, Euler Ancestral scheduler and seed 69. The Base run recorded 34.25 seconds; the COCO LoRA run recorded 49.74 seconds at LoRA strength 1.0. These are single demonstration timings, not a formal speed benchmark. The recorded paired evaluation findings remain unchanged: the COCO LoRA did not demonstrate aggregate improvement over Base SD 1.5.
 
 The original full Showcase Runner execution remains recorded as run `20261217_234017_eba77922`, with all six stages marked PASS. The project output directory is `outputs/project_showcase/20261217_234017_eba77922/`. The final evidence package contains a compiled run record based on the saved console transcript and this report; the original generated `summary.md`, `summary.json`, `environment.json` and runner-generated `gallery/index.html` were not available in the package assembly session. They should be copied from the project machine if the portal specifically requests the original run artifacts.
+
+The Showcase Runner's exit code is now tied to the selected-stage result: a selected `SKIPPED`, `PARTIAL` or `FAIL` stage produces a non-zero exit code. Tasks deliberately excluded with `--only` remain visible as skipped in the report without failing the selected subset.
 
 The remaining external requirement is to compare the exact six-task `View Track Details` rubric and pre-submission confirmations in the internship portal. Those portal-specific instructions have not been supplied for criterion-by-criterion verification. The portal's requirements remain authoritative for the final one-time submission.
 
@@ -462,7 +464,7 @@ The most important result is not that every model improved. It is that the proje
 
 The application therefore uses base SD 1.5 as the recommended backend and retains the COCO LoRA as an experimental option. The GAN variants remain documented research artifacts rather than end-user generation choices.
 
-The six implementation work packages have been completed, the recorded Windows regression suite passed with 349 tests, and the supplementary Showcase Runner executed all six stages successfully using the saved model artifacts. The public repository is synchronized on protected `main` at commit `37dc5f88`, and the three GitHub Releases `v1.0.0`, `v1.1.0` and `v1.2.0` are published. GitHub Actions passed on both Ubuntu and Windows for the current main commit. The Gradio application was manually exercised through Base SD 1.5 and the experimental COCO LoRA; a temporary public share URL was also tested, but it is not permanent hosting. The remaining work is portal-specific checklist verification and final submission, not further model development.
+The six implementation work packages have been completed, the recorded Windows regression suite passed with 349 tests, and the supplementary Showcase Runner executed all six stages successfully using the saved model artifacts. The public repository contains the completed project on protected `main`; the three GitHub Releases `v1.0.0`, `v1.1.0` and `v1.2.0` are published with their historical tag targets preserved. Cross-platform GitHub Actions validates Ubuntu and Windows. The Gradio application was manually exercised through Base SD 1.5 and the experimental COCO LoRA; a temporary public share URL was also tested, but it is not permanent hosting. The remaining work is portal-specific checklist verification and final submission, not further model development.
 
 ---
 
@@ -497,6 +499,9 @@ python scripts/train_sd15_coco_lora.py --config configs/sd15_coco_lora.yaml
 # Gradio UI
 $env:SD15_COCO_LORA_ADAPTER_DIR = "$HOME\sd_lora_runs\sd15_coco_lora\adapter"
 python -m app.gradio_app
+
+# Optional temporary public Gradio link (not permanent hosting)
+python -m app.gradio_app --share
 
 # Six-task showcase
 python -m app.project_showcase --profile quick
