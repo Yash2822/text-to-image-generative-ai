@@ -23,6 +23,7 @@ The v1.2.0 tag is an immutable release snapshot at commit `37dc5f88e65cfc21987b9
 | PR #10 | Merged; corrects publication and submission status documentation |
 | PR #11 | Merged; final dependency, CI, Showcase Runner, regression-test and LoRA-metrics stabilization |
 | Superseded Dependabot PRs | #4-#8 closed after the consolidated dependency policy was merged |
+| Open pull requests | None after the final stabilization review |
 | Latest release | [v1.2.0](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.2.0) |
 
 ### Published release targets
