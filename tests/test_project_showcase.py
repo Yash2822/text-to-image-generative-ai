@@ -226,3 +226,32 @@ def test_run_showcase_succeeds_when_only_selected_stages_pass(monkeypatch, tmp_p
     summary = json.loads((run_dir / "summary.json").read_text(encoding="utf-8"))
     assert summary["overall_status"] == "COMPLETED_WITH_SKIPS"
 
+
+def test_collect_environment_records_direct_runtime_dependencies():
+    from app.project_showcase import collect_environment
+
+    environment = collect_environment("cpu")
+    packages = environment["packages"]
+
+    expected = {
+        "torch",
+        "transformers",
+        "diffusers",
+        "accelerate",
+        "peft",
+        "datasets",
+        "huggingface-hub",
+        "safetensors",
+        "gradio",
+        "numpy",
+        "pandas",
+        "matplotlib",
+        "scikit-learn",
+        "wandb",
+        "pytest",
+        "Pillow",
+        "PyYAML",
+    }
+    assert expected.issubset(packages)
+    assert all(packages[name] for name in expected)
+
