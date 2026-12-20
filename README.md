@@ -240,7 +240,19 @@ $env:SD15_COCO_LORA_ADAPTER_DIR = "$HOME\sd_lora_runs\sd15_coco_lora\adapter"
 python -m app.gradio_app
 ```
 
-The app uses a single shared pipeline, releases the previous backend before switching, serializes model/generation work, bounds the Gradio queue, and does not enable public sharing by default. The LoRA backend fails visibly when the adapter directory or weights are unavailable.
+The app uses a single shared pipeline, releases the previous backend before switching, serializes model/generation work, and bounds the Gradio queue. Public sharing is disabled by default. To create a temporary public Gradio link for a demonstration, explicitly run:
+
+```powershell
+python -m app.gradio_app --share
+```
+
+Without `--share`, the app remains local-only:
+
+```powershell
+python -m app.gradio_app
+```
+
+A Gradio share link is a temporary tunnel to the application running on your machine. It is not permanent hosting, and the application must remain running for the link to work. Do not use this mode for sensitive prompts, private images or confidential data. The LoRA backend fails visibly when the adapter directory or weights are unavailable.
 
 For the 4 GB RTX 3050, use 512×512 images, moderate inference steps, and one generation at a time. Sequential CPU offloading reduces GPU memory pressure at the cost of speed. See [Task 6 integration notes](docs/task6_lora_integration.md).
 
