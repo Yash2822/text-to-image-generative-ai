@@ -6,7 +6,7 @@
 **Program:** ElevanceSkills Internship Program
 
 **Project status:** Completed six-task implementation with successful full showcase execution  
-**Project release:** v1.1.0 (local Git tag; publication to the public remote is a separate release operation)  
+**Project release:** v1.2.0 (published GitHub release, 20 December 2026)  
 **Primary environment:** Windows, Python 3.10, NVIDIA GeForce RTX 3050 Laptop GPU (4 GB VRAM)  
 **Dataset:** MS COCO 2017  
 **Latest automated test run:** 349 passed in 28.07 seconds (17 December 2026)  
@@ -423,15 +423,24 @@ The showcase's Task 6 stage validates Gradio construction, supported backend reg
 | Gradio base/LoRA integration | Both backends manually exercised; backend lifecycle and error handling covered by tests |
 | Six-task showcase | Full run completed with all six stages PASS |
 | Automated test suite | 349 passed in 28.07 seconds in the supplied Windows run |
-| Local Git releases | v1.0.0 and v1.1.0 tagged locally |
+| Published GitHub releases | v1.0.0, v1.1.0 and v1.2.0 published; v1.0.0/v1.1.0 retain historical target commits and v1.2.0 targets current main |
 
-### 9.5 External submission delivery status (18 December 2026)
+### 9.5 External submission delivery status (20 December 2026)
 
-The source project and release tags are available in the local Git repository. A public GitHub repository exists at `https://github.com/Yash2822/text-to-image-generative-ai`, but the connected remote's `main` branch and other published branches still show an older scaffolding-stage README. The local v1.0.0 and v1.1.0 commits/tags were not present on the remote at the time of this audit. The tested local feature branch must therefore be pushed and merged or otherwise made the public default version before an evaluator is directed to the repository.
+The public GitHub publication blocker recorded in the earlier 18 December audit has been resolved.
 
-No publicly hosted Gradio URL has been created or verified at the time of this report revision. The Gradio app was tested locally. The internship portal requires public links that open without login, so public repository synchronization and a tested public live URL remain external submission blockers. These are publication/deployment steps, not missing implementations of the six work packages.
+- The public repository is available at [Yash2822/text-to-image-generative-ai](https://github.com/Yash2822/text-to-image-generative-ai).
+- The protected default branch `main` points to commit `37dc5f88e65cfc21987b9fecef6ddda18be43596`, containing the completed six-task implementation, Showcase Runner, Gradio application and documentation.
+- All three GitHub Releases are published: [v1.0.0](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.0.0), [v1.1.0](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.1.0) and [v1.2.0](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.2.0). The original v1.0.0 and v1.1.0 tag targets were preserved; v1.2.0 points to the current main commit.
+- GitHub Actions run [50592173487](https://github.com/Yash2822/text-to-image-generative-ai/actions/runs/50592173487) completed successfully on both Ubuntu and Windows for the current main commit.
 
-The complete dashboard-specific acceptance criteria for all six tasks must also be compared against the implementation before the one-time portal submission. The internship policy identifies the dashboard's task-specific instructions as the primary guidance.
+The Gradio application was manually exercised through both supported backends on 20 December 2026. A temporary public share URL, `https://dfe798ad34dbd55cae.gradio.live`, was confirmed working by the project author on that date. This is a temporary Gradio tunnel, not permanent hosting. Gradio described it as best-effort for up to one week, and it requires the local application and machine to remain active. The URL must be rechecked or regenerated before an evaluator relies on it.
+
+The matched manual Base SD 1.5 and COCO LoRA demonstration used 512 x 512 resolution, 20 steps, guidance 6.0, Euler Ancestral scheduler and seed 69. The Base run recorded 34.25 seconds; the COCO LoRA run recorded 49.74 seconds at LoRA strength 1.0. These are single demonstration timings, not a formal speed benchmark. The recorded paired evaluation findings remain unchanged: the COCO LoRA did not demonstrate aggregate improvement over Base SD 1.5.
+
+The original full Showcase Runner execution remains recorded as run `20261217_234017_eba77922`, with all six stages marked PASS. The project output directory is `outputs/project_showcase/20261217_234017_eba77922/`. The final evidence package contains a compiled run record based on the saved console transcript and this report; the original generated `summary.md`, `summary.json`, `environment.json` and runner-generated `gallery/index.html` were not available in the package assembly session. They should be copied from the project machine if the portal specifically requests the original run artifacts.
+
+The remaining external requirement is to compare the exact six-task `View Track Details` rubric and pre-submission confirmations in the internship portal. Those portal-specific instructions have not been supplied for criterion-by-criterion verification. The portal's requirements remain authoritative for the final one-time submission.
 
 1. **GAN visual quality:** The GAN results are not semantically competitive with pretrained diffusion generation.
 2. **Attention comparison size:** The attention comparison uses eight prompts. It demonstrates no improvement in that experiment, not a universal conclusion about self-attention.
@@ -453,7 +462,7 @@ The most important result is not that every model improved. It is that the proje
 
 The application therefore uses base SD 1.5 as the recommended backend and retains the COCO LoRA as an experimental option. The GAN variants remain documented research artifacts rather than end-user generation choices.
 
-The six implementation work packages have been completed, and the recorded Windows regression suite passed with 349 tests. The supplementary Showcase Runner then executed all six stages successfully using the saved model artifacts. The local repository has two release milestones: `v1.0.0` at commit `8f6ffe2` and `v1.1.0` at commit `55461c3`. The latter adds a supplementary demonstration utility for the same six work packages; it does not add a seventh model-development task. Public publication and a hosted live demonstration URL remain to be completed before the internship portal submission.
+The six implementation work packages have been completed, the recorded Windows regression suite passed with 349 tests, and the supplementary Showcase Runner executed all six stages successfully using the saved model artifacts. The public repository is synchronized on protected `main` at commit `37dc5f88`, and the three GitHub Releases `v1.0.0`, `v1.1.0` and `v1.2.0` are published. GitHub Actions passed on both Ubuntu and Windows for the current main commit. The Gradio application was manually exercised through Base SD 1.5 and the experimental COCO LoRA; a temporary public share URL was also tested, but it is not permanent hosting. The remaining work is portal-specific checklist verification and final submission, not further model development.
 
 ---
 
@@ -461,9 +470,9 @@ The six implementation work packages have been completed, and the recorded Windo
 
 ### 12.1 Six-task Showcase Runner (completed supplementary utility)
 
-The Showcase Runner is a supplementary demonstration and validation utility, not a seventh assigned model-development task. It lives in the same project repository and operates on the six existing work packages. Its responsibilities are to check artifact availability, run fixed-seed inference, serialize GPU work, produce task-level PASS/FAIL/SKIPPED outcomes and create a report/gallery. It never starts training automatically.
+The Showcase Runner is a completed supplementary demonstration and validation utility, not a seventh assigned model-development task. It operates on the six existing work packages, validates artifact availability, performs fixed-seed inference, serializes GPU work, records task-level PASS/FAIL/SKIPPED outcomes and produces a timestamped report and gallery. It never starts training automatically.
 
-The runner was committed as local release `v1.1.0` (`55461c3`, `Add six-task project showcase runner`). The original six-task project is preserved at local tag `v1.0.0` (`8f6ffe2`).
+The runner is published in GitHub release [`v1.1.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.1.0). The original six-task implementation is preserved in [`v1.0.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.0.0). The latest application/documentation update is published in [`v1.2.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.2.0).
 
 ### 12.2 Work intentionally outside the internship submission scope
 
