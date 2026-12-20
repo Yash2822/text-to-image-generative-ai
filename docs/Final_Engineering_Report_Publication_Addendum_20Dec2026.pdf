@@ -1,122 +1,162 @@
 %PDF-1.4
-%“Œ‹ž ReportLab Generated PDF document (opensource)
+%ASCII-PDF
 1 0 obj
-<<
-/F1 2 0 R /F2 3 0 R
->>
+<< /Type /Catalog /Pages 2 0 R >>
 endobj
 2 0 obj
-<<
-/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
->>
+<< /Type /Pages /Kids [5 0 R 7 0 R] /Count 2 >>
 endobj
 3 0 obj
-<<
-/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
->>
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
 endobj
 4 0 obj
-<<
-/A <<
-/S /URI /Type /Action /URI (https://github.com/Yash2822/text-to-image-generative-ai)
->> /Border [ 0 0 0 ] /Rect [ 167.5748 618.7461 286.3507 627.2661 ] /Subtype /Link /Type /Annot
->>
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
 endobj
 5 0 obj
-<<
-/A <<
-/S /URI /Type /Action /URI (https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.0.0)
->> /Border [ 0 0 0 ] /Rect [ 167.5748 591.1461 186.9152 599.6661 ] /Subtype /Link /Type /Annot
->>
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
 endobj
 6 0 obj
-<<
-/A <<
-/S /URI /Type /Action /URI (https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.1.0)
->> /Border [ 0 0 0 ] /Rect [ 202.7056 591.1461 222.046 599.6661 ] /Subtype /Link /Type /Annot
->>
+<< /Length 4685 >>
+stream
+q 0.09 0.15 0.23 rg  0 754 595 88 re f Q
+q 0.78 0.76 1.00 rg BT /F2 9 Tf 48 808 Td (FINAL ENGINEERING REPORT) Tj ET Q
+q 1 1 1 rg BT /F2 19 Tf 48 779 Td (Publication and Stabilization Addendum) Tj ET Q
+q 0.88 0.91 0.95 rg BT /F1 7.5 Tf 48 763 Td (COCO text-to-image generation using GANs, CLIP and Stable Diffusion | 20 December 2026) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 8.2 Tf 48 729 Td (Purpose. The original 18 December engineering report preserves the project methods, experiments and limitations.) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 8.2 Tf 48 718 Td (This addendum supersedes only the delivery-status statements that were true at that time and records the final) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 8.2 Tf 48 707 Td (stabilization work merged after v1.2.0.) Tj ET Q
+q 0.90 0.96 0.93 rg 0.12 0.54 0.47 RG 0.6 w  48 663 499 29 re B Q
+q 0.09 0.15 0.23 rg BT /F2 8 Tf 57 680 Td (All six tasks complete. Three releases published. Final stabilization merged.) Tj ET Q
+q 0.12 0.54 0.47 rg BT /F2 7.2 Tf 57 669 Td (Post-merge CI: 355 tests passed on Ubuntu and 355 on Windows.) Tj ET Q
+q 0.35 0.28 0.85 rg BT /F2 10 Tf 48 642 Td (Public repository and immutable release history) Tj ET Q
+q 0.35 0.28 0.85 RG 0.8 w 48 637 m 547 637 l S Q
+q 0.09 0.15 0.23 rg BT /F2 7.5 Tf 48 622 Td (Repository: github.com/Yash2822/text-to-image-generative-ai) Tj ET Q
+q 0.36 0.42 0.50 rg BT /F1 7.2 Tf 48 608 Td (Current branch: protected main. v1.2.0 remains an immutable release snapshot; later maintenance commits do not move tags.) Tj ET Q
+q 0.09 0.15 0.23 rg  48 576 499 17 re f Q
+q 1 1 1 rg BT /F2 6.5 Tf 55 581 Td (RELEASE) Tj ET Q
+q 1 1 1 rg BT /F2 6.5 Tf 128 581 Td (PURPOSE) Tj ET Q
+q 1 1 1 rg BT /F2 6.5 Tf 280 581 Td (IMMUTABLE TAG TARGET) Tj ET Q
+q 0.35 0.28 0.85 rg BT /F2 7.2 Tf 55 559 Td (v1.0.0) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 7 Tf 128 559 Td (Six-task implementation) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 6.1 Tf 280 559 Td (8f6ffe2416316fdb5fb196ee743617b47571ed25) Tj ET Q
+q 0.82 0.86 0.90 RG 0.4 w 48 554 m 547 554 l S Q
+q 0.35 0.28 0.85 rg BT /F2 7.2 Tf 55 536 Td (v1.1.0) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 7 Tf 128 536 Td (Six-task Showcase Runner) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 6.1 Tf 280 536 Td (55461c313a2c26863afd8b7c3b986ca696d7ae82) Tj ET Q
+q 0.82 0.86 0.90 RG 0.4 w 48 531 m 547 531 l S Q
+q 0.35 0.28 0.85 rg BT /F2 7.2 Tf 55 513 Td (v1.2.0) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 7 Tf 128 513 Td (Opt-in temporary Gradio sharing) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 6.1 Tf 280 513 Td (37dc5f88e65cfc21987b9fecef6ddda18be43596) Tj ET Q
+q 0.82 0.86 0.90 RG 0.4 w 48 508 m 547 508 l S Q
+q 0.35 0.28 0.85 rg BT /F2 10 Tf 48 482 Td (Final cross-platform validation) Tj ET Q
+q 0.35 0.28 0.85 RG 0.8 w 48 477 m 547 477 l S Q
+q 0.09 0.15 0.23 rg BT /F2 7.5 Tf 55 462 Td (Ubuntu) Tj ET Q
+q 0.12 0.54 0.47 rg BT /F2 8 Tf 168 462 Td (355 passed) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F2 7.5 Tf 290 462 Td (Windows) Tj ET Q
+q 0.12 0.54 0.47 rg BT /F2 8 Tf 395 462 Td (355 passed) Tj ET Q
+q 0.36 0.42 0.50 rg BT /F1 6.7 Tf 55 448 Td (Dependency graph, PEFT/Accelerate imports and both CLI help checks passed on each platform.) Tj ET Q
+q 0.36 0.42 0.50 rg BT /F1 6.7 Tf 55 433 Td (One upstream FastAPI/OpenTelemetry deprecation warning per platform; no failed tests.) Tj ET Q
+q 0.36 0.42 0.50 rg BT /F1 6.2 Tf 55 418 Td (Workflow run 50604657045 | main stabilization commit 3405b723e8ca8d33427020d96f625c018f507831) Tj ET Q
+q 0.35 0.28 0.85 rg BT /F2 10 Tf 48 394 Td (Stabilization merged in PR #11) Tj ET Q
+q 0.35 0.28 0.85 RG 0.8 w 48 389 m 547 389 l S Q
+q 0.09 0.15 0.23 rg BT /F1 7.3 Tf 57 374 Td (- Bounded dependency ranges; optional LoRA requirements installed and validated in Ubuntu/Windows CI.) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 7.3 Tf 57 365 Td (- Showcase Runner exits non-zero when a selected task is SKIPPED, PARTIAL or FAIL; intentional --only) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 7.3 Tf 57 356 Td (- omissions remain visible.) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 7.3 Tf 57 347 Td (- Regression tests cover Base and LoRA initialization when a mocked pipeline has no VAE attribute.) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 7.3 Tf 57 338 Td (- Showcase environment records key data, inference, UI and training package versions.) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 7.3 Tf 57 329 Td (- LoRA training CSV records the learning rate used by the optimizer update; warm-up integration test) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 7.3 Tf 57 320 Td (- verifies it.) Tj ET Q
+q 0.82 0.86 0.90 RG 0.6 w 48 35 m 547 35 l S Q
+q 0.36 0.42 0.50 rg BT /F1 6.5 Tf 48 21 Td (Yash Nikam | ElevanceSkills Internship Program | 20 December 2026) Tj ET Q
+q 0.36 0.42 0.50 rg BT /F1 6.5 Tf 525 21 Td (Page 1) Tj ET Q
+
+endstream
 endobj
 7 0 obj
-<<
-/A <<
-/S /URI /Type /Action /URI (https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.2.0)
->> /Border [ 0 0 0 ] /Rect [ 327.0124 591.1461 346.3528 599.6661 ] /Subtype /Link /Type /Annot
->>
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 8 0 R >>
 endobj
 8 0 obj
-<<
-/A <<
-/S /URI /Type /Action /URI (https://github.com/Yash2822/text-to-image-generative-ai/actions/runs/50592173487)
->> /Border [ 0 0 0 ] /Rect [ 229.1318 563.5461 272.5554 572.0661 ] /Subtype /Link /Type /Annot
->>
+<< /Length 5361 >>
+stream
+q 0.09 0.15 0.23 rg  0 754 595 88 re f Q
+q 0.78 0.76 1.00 rg BT /F2 9 Tf 48 808 Td (APPLICATION AND SUBMISSION EVIDENCE) Tj ET Q
+q 1 1 1 rg BT /F2 17 Tf 48 779 Td (Demonstration, research integrity and evidence limits) Tj ET Q
+q 0.88 0.91 0.95 rg BT /F1 7.5 Tf 48 763 Td (Final delivery facts | 20 December 2026) Tj ET Q
+q 0.35 0.28 0.85 rg BT /F2 10 Tf 48 729 Td (Matched Base SD 1.5 and COCO LoRA demonstration) Tj ET Q
+q 0.35 0.28 0.85 RG 0.8 w 48 724 m 547 724 l S Q
+q 0.09 0.15 0.23 rg  48 692 499 18 re f Q
+q 1 1 1 rg BT /F2 6.5 Tf 55 698 Td (SETTING) Tj ET Q
+q 1 1 1 rg BT /F2 6.5 Tf 232 698 Td (BASE SD 1.5) Tj ET Q
+q 1 1 1 rg BT /F2 6.5 Tf 383 698 Td (COCO LORA) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F2 7 Tf 55 675 Td (Backend) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 7 Tf 232 675 Td (base) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 7 Tf 383 675 Td (sd15_coco_lora) Tj ET Q
+q 0.82 0.86 0.90 RG 0.4 w 48 670 m 547 670 l S Q
+q 0.09 0.15 0.23 rg BT /F2 7 Tf 55 656 Td (Resolution / steps) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 7 Tf 232 656 Td (512 x 512 / 20) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 7 Tf 383 656 Td (512 x 512 / 20) Tj ET Q
+q 0.82 0.86 0.90 RG 0.4 w 48 651 m 547 651 l S Q
+q 0.09 0.15 0.23 rg BT /F2 7 Tf 55 637 Td (Guidance / scheduler) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 7 Tf 232 637 Td (6.0 / euler_a) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 7 Tf 383 637 Td (6.0 / euler_a) Tj ET Q
+q 0.82 0.86 0.90 RG 0.4 w 48 632 m 547 632 l S Q
+q 0.09 0.15 0.23 rg BT /F2 7 Tf 55 618 Td (Seed / LoRA strength) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 7 Tf 232 618 Td (69 / n/a) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 7 Tf 383 618 Td (69 / 1.0) Tj ET Q
+q 0.82 0.86 0.90 RG 0.4 w 48 613 m 547 613 l S Q
+q 0.09 0.15 0.23 rg BT /F2 7 Tf 55 599 Td (Recorded generation time) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 7 Tf 232 599 Td (34.25 s) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 7 Tf 383 599 Td (49.74 s) Tj ET Q
+q 0.82 0.86 0.90 RG 0.4 w 48 594 m 547 594 l S Q
+q 0.36 0.42 0.50 rg BT /F1 7.3 Tf 48 573 Td (These are individual demonstration runs, not a controlled latency benchmark. The recorded paired multi-prompt) Tj ET Q
+q 0.36 0.42 0.50 rg BT /F1 7.3 Tf 48 564 Td (evaluation remains unchanged: COCO LoRA did not demonstrate aggregate improvement over Base SD 1.5.) Tj ET Q
+q 0.35 0.28 0.85 rg BT /F2 10 Tf 48 551 Td (Temporary public Gradio demonstration) Tj ET Q
+q 0.35 0.28 0.85 RG 0.8 w 48 546 m 547 546 l S Q
+q 0.09 0.15 0.23 rg BT /F1 7.3 Tf 48 531 Td (The temporary share link dfe798ad34dbd55cae.gradio.live opened successfully on 20 December 2026. It is a) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 7.3 Tf 48 522 Td (best-effort temporary tunnel \(up to one week\), not permanent hosting. It depends on the local application and) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 7.3 Tf 48 513 Td (machine remaining active; recheck or regenerate the link immediately before evaluation.) Tj ET Q
+q 0.35 0.28 0.85 rg BT /F2 10 Tf 48 500 Td (Experimental findings retained) Tj ET Q
+q 0.35 0.28 0.85 RG 0.8 w 48 495 m 547 495 l S Q
+q 0.09 0.15 0.23 rg BT /F1 7.2 Tf 57 480 Td (- COCO GAN semantic image quality remains limited; attention did not outperform the matched baseline.) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 7.2 Tf 57 471 Td (- Mean CLIP cosine: GAN baseline 0.2247500; attention 0.2016375. Base SD 1.5 0.3142789351; COCO LoRA) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 7.2 Tf 57 462 Td (- 0.3100747857.) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 7.2 Tf 57 453 Td (- CLIP cosine is an alignment proxy, not a comprehensive perceptual metric. Base SD 1.5 remains the) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 7.2 Tf 57 444 Td (- recommended backend.) Tj ET Q
+q 0.35 0.28 0.85 rg BT /F2 10 Tf 48 433 Td (Showcase artifact provenance and final portal checks) Tj ET Q
+q 0.35 0.28 0.85 RG 0.8 w 48 428 m 547 428 l S Q
+q 0.09 0.15 0.23 rg BT /F1 7.2 Tf 48 413 Td (Run 20261217_234017_eba77922 is recorded with all six stages PASS on the RTX 3050 Laptop GPU. The saved console) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 7.2 Tf 48 404 Td (transcript and engineering report identify the original output path) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 7.2 Tf 48 395 Td (outputs/project_showcase/20261217_234017_eba77922.) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 7.2 Tf 48 386 Td (The original runner-generated summary.md, summary.json, environment.json and gallery/index.html were not) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 7.2 Tf 48 377 Td (present during package assembly. The compiled Showcase record must not be represented as those native) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 7.2 Tf 48 368 Td (artifacts. Copy the original run folder from the project machine if the portal explicitly requests them. The) Tj ET Q
+q 0.09 0.15 0.23 rg BT /F1 7.2 Tf 48 359 Td (manual Gradio gallery is separate.) Tj ET Q
+q 0.36 0.42 0.50 rg BT /F1 7.2 Tf 48 348 Td (The repository-publication blocker is closed. Remaining external actions are to compare the six-task View Track) Tj ET Q
+q 0.36 0.42 0.50 rg BT /F1 7.2 Tf 48 339 Td (Details rubric, complete portal confirmations and required AI-assistance disclosure, and recheck the temporary) Tj ET Q
+q 0.36 0.42 0.50 rg BT /F1 7.2 Tf 48 330 Td (Gradio link immediately before submission.) Tj ET Q
+q 0.82 0.86 0.90 RG 0.6 w 48 35 m 547 35 l S Q
+q 0.36 0.42 0.50 rg BT /F1 6.5 Tf 48 21 Td (Yash Nikam | ElevanceSkills Internship Program | 20 December 2026) Tj ET Q
+q 0.36 0.42 0.50 rg BT /F1 6.5 Tf 525 21 Td (Page 2) Tj ET Q
+
+endstream
 endobj
 9 0 obj
-<<
-/A <<
-/S /URI /Type /Action /URI (https://dfe798ad34dbd55cae.gradio.live)
->> /Border [ 0 0 0 ] /Rect [ 167.5748 517.1461 270.5887 525.6661 ] /Subtype /Link /Type /Annot
->>
-endobj
-10 0 obj
-<<
-/Annots [ 4 0 R 5 0 R 6 0 R 7 0 R 8 0 R 9 0 R ] /Contents 14 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 13 0 R /Resources <<
-/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
->> /Rotate 0 
-  /Trans <<
-
->> /Type /Page
->>
-endobj
-11 0 obj
-<<
-/PageMode /UseNone /Pages 13 0 R /Type /Catalog
->>
-endobj
-12 0 obj
-<<
-/Author (Yash Nikam) /CreationDate (D:20261220080611+00'00') /Creator (\(unspecified\)) /Keywords () /ModDate (D:20261220080611+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
-  /Subject (\(unspecified\)) /Title (Final Engineering Report Publication Addendum - 20 December 2026) /Trapped /False
->>
-endobj
-13 0 obj
-<<
-/Count 1 /Kids [ 10 0 R ] /Type /Pages
->>
-endobj
-14 0 obj
-<<
-/Filter [ /ASCII85Decode /FlateDecode ] /Length 2804
->>
-stream
-Gatm=CK'!/')eD/d3$IG<qLjrrT!t;HAa(#R,!%h;KZb+NGSh^S<3rJC4H/Q*^)&%(n=k]"\.'::HqTuT:T.qih*&sa#VQE3PG;tO_*!h8X=/%1r#]iq4"R+N6jAUOGkm#*R>lRZ3&nmkkb3O6(VYT[c?-'pq4h--n!>`%GMhMQ-mjG::tLi/3bi*:;#OR[cI['\=OY-2Ar*e:K&e#@Wb9Qa4RP'7]m]X4K"tSM/#bOl(,o[:HH\[]dR?8F-gKA7C/_SWi4M5L9=Ld;BgT`o.Ms#Kb#1qG/M[_!e4:UD:5DBA\O7`Ct&)J>Q94@#-EJPWuuMDd.]+OEmFe7*#?>`-8mh!)4#'SQXn`li-Nsu2Oe4^XNe?f2H^W=c$%`R7iu?0;u#eOI!0dYG!3H"VsC[iO4SHAd+.O\MqQ3o55TTXl[1NP4[$D>^&<B"Lo7YfU9U!h7E-UN<RN(n,NB"iSpWZr3-d/,RF#2fX!`$MRH7m(l!,!%M)m3r\ujCi742Z/V#2c!3hK_Za)l>V]-:)tFAn)d-L!?m/t7`Br(54(Arffd&I_-3L.)VToGc"iXg1#fLMgLG;2]0)OTQL;+qm"^?j,q\mmgm`L=7IS&ch1UOqI3D';=MMk[J>93FT>C]kZ&oXJC#)eSM%]AAuR'CoQlKL:u,J!#JP[Aj]eLrLf"rX("r)p!EP#PPJB[WR=ehTofLBV,SEi,r_[#ks8:U_;@R&b(u&mm`*8>=^=m)Md#8K^n::'eG(>(dk%d]VXq1oGI,ZUWjFD/UD@"_879;,0gN7+`H#*n#p0Y&.s\dmFcXsYR.'Nq56rnmHB:`s<lQ>QPXY:jXF7',']j;B&kQ8)Q54\O('uRg/Ee/K/Q5aRPA$LfcmaY_WX?#1en&,)K1^+.UL)Nj.)E(*A#iH[-';>fLW@sN3$Kjp$t?]s10tc#1oht<5t&jZ_ACD&?ool2$S?4O5j*8RZROnA-rr)Xp7oJ`r5ampi$*@M'fN?8@'DaX"?7CE$#GYg_5QO=B@M\[npH%`K<plY5UQNsf/V`&N?&jb\&sLh4*"3K+s>`qlmQE*%JtZ+pZ\51njD.K+(1d]*d3'`Lii9bnM:'q/i0oqg?d1Gd+jpCh$/5PqWNr7=&""g3uMULF),hY0Q]C9F?Z8hE(H*&HNV<;$:FUfDk?O!7pcWb,ZM<:]PPGEF@,lfqNPOo>?*4T-#EH?MO@5JD2'-?[cJYZqY]/:bdL8hU,bWt@JahX9+b"Zm<<^)Ki7>*P?$4gmc?j4>,V>\P'"Ej6m-2ZS^gB\A2PqQkf3I+UplD$5KZDuFC,M=*Z\0ak':/1\D.CRfNX*(oY#JegK#!mMeIr\/c?qdKG?,8lZeQlK?4#5mo+o3J(5ZBCRD88-IL;CQ_PBQ_gAL.[O(pL0HKC]g9,a.R!"3=-#:noi)G\_!BLX<e4QGS*-@WtaD%25MArD=#Db*FckMJD?7RK%<dEL)J@iVDMDfm1ScaWf]bVTb9jQn51Z;m<1(a;'T+_,+$D-cbkCRElA?d?/'JI)U"/W?+^i@9MjVVf%<OGM4;:]No>r5"+BMeX44h5s=BNZh@PK-Pco(kB(HfjWoe;h"obm&l%oB;NNi*(Ot4d6ZSGrc:,Y5jd_+.9Znoe"@M]6&c4!P0\_VmI$*SLfqaT&l\[7$]uF[8_/"3M*^hWBf),rsf<Y9[BLBZ)PnUSR:2:kA/h$]tu^p3@L4Za6lK.,4kA:GC*+/4u/Y#07:l>##Qc]a%[>+kJ]b+.ij+lRDd:)Ai^s!`A1FRr;0<j4(ck/o8!o2+\fd2;,]_Q4+iS[<i^Nj_7Dom>Klbp:JcsThgqg!#<JlSU6$7@5&)uTQ]Nd2?[;DAm4l\*9gAb(c+1,460sLE%gDI_7O+Ub\>JO"Bapb@`+t;M.);?ZXK[Mk;]DZanQNqV]cs=S?m23g5^+le7d%ZfkkGTO?_4gL0H:U5@8DIG/OSSh*ra/8TmgG<Hu4lZNgB#D`"[Oq$BN(Tc'$+#ob[RB9o__^olL/]hq@43GA3@)HDR7gQ^6mETOh\iLL/Xup5PLn%Z]nkhg=;_J.)flAL^aB(XOg%Pge^hZFAB#$:[)ChH@@9:-[tQU[N9G`+.Q-5sr@hQObee_/"e>g,:-U>DkLNMJ]'Ur82[&'-D6<JcGiW$J-m4`8abcjG6E!<Vig<DC[($=4<WXcB"1Ddj_u*b>5Infp'eDLJl*SM^*4=*%L$X3$K)C3e'qtY,B$aIbTmP_`<,i;f\_gCB_qc(e;)mD)04-r?4Vuqp$5f,@f=GdI?K6V3NOO6k4]ZP!LJUhRI,&7k]$eW%+f/KVoc:X5;/sV5`V^)KS^5>!S?\I4N"'WuT_0_2BS9Hji,[+"cnFK+=VIT'Ol.Eh"P*<V2lB4!NGqB=_kZ?&dUao*;4K`,`>e]uhX^ma:4H94XA]"lIfTBqen5,`8i2LTJtUn^+eEd0oUi7:4H\e,&T9W\t+k?^8]K3>$BC>8^_[TX(QU!`\G)dr,D/e0sF2\OR%G3CD3o<<mWh)>`aUG`/S&HD4[G].<k2br;Z8f9]-`:IQio3Ft*XN#t)F<uMjE$p"#,46LBso%iR/XtcV1"?inL%adL1ch5Wj0uHW&G<mE:X9:TB*C#T#bLqrAm3k258Psi$]0HnA6NfY!iiGPb_Z+I_f(XT#&WD]]Of,eUk\6D;%QhN5Has&LC9@Q/;Y`S!Kogh\?jOrCln:&@*=q]*b>fA*Y>*/`OJi_Sm28(Y&ad4RFEemA3h)cT@@lNZ/-*I8f!eM^]d6W0`Ft+l5lWmnI=$D4IJE'O?UCWRQN~>endstream
+<< /Title (Final Engineering Report Publication and Stabilization Addendum - 20 December 2026) /Author (Yash Nikam) /Producer (PDF generator) >>
 endobj
 xref
-0 15
+0 10
 0000000000 65535 f 
-0000000061 00000 n 
-0000000102 00000 n 
-0000000209 00000 n 
-0000000321 00000 n 
-0000000528 00000 n 
-0000000755 00000 n 
-0000000981 00000 n 
-0000001208 00000 n 
-0000001440 00000 n 
-0000001630 00000 n 
-0000001884 00000 n 
-0000001954 00000 n 
-0000002283 00000 n 
-0000002344 00000 n 
+0000000020 00000 n 
+0000000069 00000 n 
+0000000132 00000 n 
+0000000229 00000 n 
+0000000331 00000 n 
+0000000467 00000 n 
+0000005204 00000 n 
+0000005340 00000 n 
+0000010753 00000 n 
 trailer
-<<
-/ID 
-[<11d2d1582ee1ed5397caf6276dc693f5><11d2d1582ee1ed5397caf6276dc693f5>]
-% ReportLab generated PDF document -- digest (opensource)
-
-/Info 12 0 R
-/Root 11 0 R
-/Size 15
->>
+<< /Size 10 /Root 1 0 R /Info 9 0 R >>
 startxref
-5240
+10913
 %%EOF
