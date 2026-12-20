@@ -14,7 +14,7 @@
 - Sequential CPU offloading remains enabled for CUDA. This is the selected profile for the 4 GB RTX 3050; it trades inference speed for reduced GPU memory pressure.
 - VAE slicing is enabled using `pipe.vae.enable_slicing()` rather than the deprecated pipeline-level alias.
 - The Gradio queue is bounded at two pending events and the existing common concurrency group remains limited to one operation.
-- `launch()` does not set `share=True`; the app remains local by default.
+- The application explicitly launches with `share=False` by default. The command-line `--share` switch is an opt-in for a temporary Gradio tunnel; it does not provide permanent hosting.
 
 ## Interface contract
 
