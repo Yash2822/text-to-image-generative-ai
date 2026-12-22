@@ -135,7 +135,11 @@ def generate_images(
 ) -> list[dict[str, Any]]:
     if not prompts or any(not isinstance(prompt, str) or not prompt.strip() for prompt in prompts):
         raise ValueError("prompts must contain non-empty strings")
-    if isinstance(samples_per_prompt, bool) or samples_per_prompt <= 0:
+    if (
+        isinstance(samples_per_prompt, bool)
+        or not isinstance(samples_per_prompt, int)
+        or samples_per_prompt <= 0
+    ):
         raise ValueError("samples_per_prompt must be a positive integer")
     if isinstance(seed, bool) or not isinstance(seed, int):
         raise ValueError("seed must be an integer")
