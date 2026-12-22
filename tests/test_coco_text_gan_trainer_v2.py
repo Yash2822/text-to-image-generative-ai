@@ -39,8 +39,8 @@ def test_trainer_runs_update_with_small_batch_and_paired_clip_guidance():
     images = torch.rand(2, 3, 64, 64)
     text = F.normalize(torch.randn(2, 512), dim=-1)
     ids = torch.tensor([1, 2])
-    g_before = next(generator.parameters()).detach().clone()
-    d_before = next(discriminator.parameters()).detach().clone()
+    g_before = [parameter.detach().clone() for parameter in generator.parameters() if parameter.requires_grad]
+    d_before = [parameter.detach().clone() for parameter in discriminator.parameters() if parameter.requires_grad]
     metrics = trainer.train_step(images, text, ids)
     assert set(metrics) == {
         "generator_loss", "discriminator_loss", "generator_adversarial_loss",
@@ -49,8 +49,10 @@ def test_trainer_runs_update_with_small_batch_and_paired_clip_guidance():
         "discriminator_real_score", "discriminator_fake_score",
     }
     assert all(torch.isfinite(torch.tensor(value)) for value in metrics.values())
-    assert not torch.equal(g_before, next(generator.parameters()).detach())
-    assert not torch.equal(d_before, next(discriminator.parameters()).detach())
+    g_after = [parameter.detach() for parameter in generator.parameters() if parameter.requires_grad]
+    d_after = [parameter.detach() for parameter in discriminator.parameters() if parameter.requires_grad]
+    assert any(not torch.equal(before, after) for before, after in zip(g_before, g_after))
+    assert any(not torch.equal(before, after) for before, after in zip(d_before, d_after))
 
 
 def test_trainer_supports_batch_size_one_without_contrastive_negatives():
