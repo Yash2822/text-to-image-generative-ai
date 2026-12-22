@@ -32,19 +32,12 @@ METRIC_NAMES = (
     "generator_loss",
     "discriminator_loss",
     "generator_adversarial_loss",
-    "generator_discriminator_alignment_loss",
     "generator_clip_pair_loss",
-    "generator_clip_contrastive_loss",
     "discriminator_global_hinge_loss",
     "discriminator_patch_hinge_loss",
-    "discriminator_alignment_loss",
-    "discriminator_match_retrieval_accuracy",
-    "clip_match_retrieval_accuracy",
     "clip_pair_cosine_similarity",
     "discriminator_real_score",
     "discriminator_fake_score",
-    "discriminator_positive_similarity",
-    "discriminator_hard_negative_similarity",
 )
 
 
@@ -286,7 +279,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--config", type=Path, default=Path("configs/coco_caption.yaml"))
     parser.add_argument("--architecture", choices=("baseline", "attention"), required=True)
     parser.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
-    parser.add_argument("--batch-size", type=int, default=4)
+    parser.add_argument("--batch-size", type=int, default=2)
+    parser.add_argument("--image-size", type=int, choices=(64, 128, 256), default=128)
     parser.add_argument("--base-channels", type=int, default=16)
     parser.add_argument("--max-steps", type=int, default=10000)
     parser.add_argument("--save-every", type=int, default=1000)
@@ -314,8 +308,6 @@ def main() -> None:
     ):
         if value <= 0:
             raise ValueError(f"{name} must be positive")
-    if args.batch_size < 2:
-        raise ValueError("batch-size must be at least 2 for contrastive negatives")
     if not 0.0 < args.ema_decay < 1.0:
         raise ValueError("ema-decay must be in (0, 1)")
 
@@ -333,6 +325,7 @@ def main() -> None:
     coco_config = dataclasses.replace(
         config.coco,
         batch_size=args.batch_size,
+        image_size=args.image_size,
         num_workers=0,
         pin_memory=(device.type == "cuda"),
     )
@@ -439,15 +432,13 @@ def main() -> None:
         device=device,
         generator_learning_rate=0.0001,
         discriminator_learning_rate=0.0002,
-        discriminator_alignment_weight=1.0,
-        generator_alignment_weight=0.5,
-        clip_pair_weight=2.0,
-        clip_contrastive_weight=0.5,
+        clip_pair_weight=1.0,
+        patch_loss_weight=0.5,
     )
 
     signature = {
         "architecture": args.architecture,
-        "model_version": "coco_text_gan_v2_residual_clip_guided",
+        "model_version": "coco_text_gan_v3_paired_clip_guidance",
         "base_channels": args.base_channels,
         "latent_dim": config.model.latent_dim,
         "text_embedding_dim": clip.projection_dim,
@@ -461,12 +452,11 @@ def main() -> None:
         "seed": args.seed,
         "train_pair_count": len(train_loader.dataset),
         "losses": {
-            "discriminator": "global+patch hinge + multi-positive image-text contrastive",
-            "generator": "global+patch adversarial + discriminator alignment + frozen CLIP image-text guidance",
-            "clip_pair_weight": 2.0,
-            "clip_contrastive_weight": 0.5,
-            "generator_alignment_weight": 0.5,
-            "discriminator_alignment_weight": 1.0,
+            "discriminator": "global hinge + 0.5 patch hinge",
+            "generator": "global+patch adversarial + 1.0 per-example frozen CLIP cosine alignment",
+            "clip_pair_weight": 1.0,
+            "patch_loss_weight": 0.5,
+            "batch_contrastive": False,
         },
         "ema_decay": args.ema_decay,
     }
@@ -542,7 +532,7 @@ def main() -> None:
     print(f"CLIP shared projection dimension: {clip.projection_dim}")
     print(f"Max optimizer steps: {args.max_steps}")
     print(f"Starting step: {global_step}")
-    print("Objective: hinge GAN + multi-positive image-text alignment + frozen CLIP image guidance")
+    print("Objective: hinge GAN + paired frozen-CLIP image-text alignment (no batch contrastive loss)")
     print()
 
     try:
@@ -578,9 +568,7 @@ def main() -> None:
                 print(
                     f"Step {global_step:06d}/{args.max_steps:06d} | "
                     f"G={averages['generator_loss']:.3f} "
-                    f"D={averages['discriminator_loss']:.3f} "
-                    f"D-match-acc={averages['discriminator_match_retrieval_accuracy']:.3f} "
-                    f"CLIP-acc={averages['clip_match_retrieval_accuracy']:.3f} "
+                    f"CLIP-cos={averages['clip_pair_cosine_similarity']:.3f}"
                     f"CLIP-cos={averages['clip_pair_cosine_similarity']:.3f}"
                 )
 
