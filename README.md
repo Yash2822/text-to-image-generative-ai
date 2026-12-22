@@ -26,6 +26,22 @@ The repository deliberately preserves experimental outcomes, including models th
 | 5. SD 1.5 COCO LoRA | Low-VRAM LoRA training, adapter export, inference and paired evaluation | Adapter trained; no aggregate improvement over base SD 1.5 demonstrated |
 | 6. End-to-end application | Gradio app with base SD 1.5 and experimental COCO LoRA backends | Both generation paths integrated; SD 2.1 is not a supported UI option |
 
+## Internship task mapping
+
+The internship portal numbers its six tasks differently from the repository's original work packages. See the [internship task alignment and evidence checklist](docs/internship_task_alignment.md) for the exact mapping, implementation references, recorded limitations and remaining submission evidence.
+
+The COCO Text-GAN V2 now also has a prompt-driven inference command. It accepts new captions and runs CLIP tokenization, projected text embedding creation and GAN generation in one reproducible path. See [prompt-driven COCO Text-GAN inference](docs/coco_text_gan_inference.md).
+
+```powershell
+python scripts/generate_coco_text_gan.py `
+  --checkpoint "$HOME\coco_text_gan_runs\<run-name>\checkpoint_latest.pt" `
+  --prompt "A brown dog running through green grass" `
+  --samples-per-prompt 2 `
+  --seed 42 `
+  --device auto `
+  --output-dir "outputs\coco_text_gan\dog_prompt"
+```
+
 ## Architecture
 
 ```mermaid
@@ -69,6 +85,8 @@ flowchart TD
 │   ├── coco_clip_integration_smoke_test.md
 │   ├── coco_text_cgan_*.md
 │   ├── coco_text_gan_v2_design.md
+│   ├── coco_text_gan_inference.md
+│   ├── internship_task_alignment.md
 │   ├── sd15_coco_lora_implementation_notes.md
 │   ├── task6_lora_integration.md
 │   ├── six_task_showcase.md
@@ -78,6 +96,7 @@ flowchart TD
 │   ├── audit_coco_dataset.py
 │   ├── smoke_test_*.py
 │   ├── train_*.py
+│   ├── generate_coco_text_gan.py
 │   ├── evaluate_*.py
 │   └── generate_*.py
 ├── src/
