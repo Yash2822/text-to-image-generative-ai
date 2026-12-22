@@ -569,7 +569,6 @@ def main() -> None:
                     f"Step {global_step:06d}/{args.max_steps:06d} | "
                     f"G={averages['generator_loss']:.3f} "
                     f"CLIP-cos={averages['clip_pair_cosine_similarity']:.3f}"
-                    f"CLIP-cos={averages['clip_pair_cosine_similarity']:.3f}"
                 )
 
             if global_step % args.sample_every == 0 or global_step == args.max_steps:
