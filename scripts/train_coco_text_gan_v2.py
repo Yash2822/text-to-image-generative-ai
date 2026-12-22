@@ -568,9 +568,7 @@ def main() -> None:
                 print(
                     f"Step {global_step:06d}/{args.max_steps:06d} | "
                     f"G={averages['generator_loss']:.3f} "
-                    f"D={averages['discriminator_loss']:.3f} "
-                    f"D-match-acc={averages['discriminator_match_retrieval_accuracy']:.3f} "
-                    f"CLIP-acc={averages['clip_match_retrieval_accuracy']:.3f} "
+                    f"CLIP-cos={averages['clip_pair_cosine_similarity']:.3f}"
                     f"CLIP-cos={averages['clip_pair_cosine_similarity']:.3f}"
                 )
 
