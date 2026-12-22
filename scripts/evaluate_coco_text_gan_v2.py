@@ -161,6 +161,32 @@ def main() -> None:
                 "prompt": prompt,
                 "mean_clip_cosine": float(cosine[index].mean().item()),
                 "sample_clip_cosines": [float(x) for x in cosine[index].tolist()],
+                "mean_pairwise_image_clip_cosine": (
+                    float(
+                        (
+                            F.normalize(
+                                image_features[index * args.samples_per_prompt:(index + 1) * args.samples_per_prompt],
+                                dim=-1,
+                            )
+                            @ F.normalize(
+                                image_features[index * args.samples_per_prompt:(index + 1) * args.samples_per_prompt],
+                                dim=-1,
+                            ).T
+                        )[~torch.eye(args.samples_per_prompt, dtype=torch.bool, device=device)].mean().item()
+                    )
+                    if args.samples_per_prompt > 1 else None
+                ),
+                "mean_pairwise_pixel_rms_distance": (
+                    float(
+                        torch.pdist(
+                            generated[index * args.samples_per_prompt:(index + 1) * args.samples_per_prompt]
+                            .flatten(start_dim=1),
+                            p=2,
+                        ).mean().item()
+                        / (generated.shape[1] * generated.shape[2] * generated.shape[3]) ** 0.5
+                    )
+                    if args.samples_per_prompt > 1 else None
+                ),
             }
             for index, prompt in enumerate(prompts)
         ],
