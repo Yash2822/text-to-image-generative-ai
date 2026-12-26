@@ -246,6 +246,23 @@ python scripts/evaluate_sd15_coco_lora.py `
 
 See the [Task 5 LoRA implementation notes](docs/sd15_coco_lora_implementation_notes.md) and the detailed [SD 1.5 COCO LoRA guide](SD15_COCO_LORA_README.md).
 
+### Reference path: reproduce the working ElevanceSkills SD 1.5 inference setup
+
+The public ElevanceSkills reference uses the unmodified Stable Diffusion 1.5 checkpoint at 512x512, 25 steps and guidance scale 7.5. Use the source-matched PNDM preset with the project's safer sequential CPU offloading wrapper:
+
+```powershell
+python -m scripts.smoke_test_sd `
+  --config configs/elevance_sd15_reference.yaml `
+  --prompt "a red sports car driving along a winding mountain road, cinematic photography" `
+  --steps 25 `
+  --guidance-scale 7.5 `
+  --width 512 `
+  --height 512 `
+  --seed 42
+```
+
+See [the ElevanceSkills reference-path review](docs/elevance_sd15_reference.md) for the repository comparison and reasons the unrelated Digimon LoRA and proof-of-concept GAN checkpoints are not used.
+
 ### Task 6: Run the Gradio application
 
 The supported backends are:
