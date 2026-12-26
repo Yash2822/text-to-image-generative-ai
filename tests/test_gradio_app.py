@@ -5,6 +5,7 @@ model weights or run real GPU inference.
 """
 from __future__ import annotations
 
+from pathlib import Path
 from types import SimpleNamespace
 
 import gradio as gr
@@ -56,9 +57,15 @@ class FakeGenerator:
         }
         return image, metadata
 
-    def save_image(self, image, metadata):
-        self.save_calls.append((image, metadata))
-        return "outputs/fake_image.png"
+    def save_image(self, image, metadata, output_dir=None):
+        output_dir = Path(output_dir or "outputs")
+        output_dir.mkdir(parents=True, exist_ok=True)
+        image_path = output_dir / f"fake_image_{len(self.save_calls)}.png"
+        image.save(image_path)
+        self.save_calls.append((image, metadata, str(image_path)))
+        metadata_path = image_path.with_name(image_path.stem + "_metadata.txt")
+        metadata_path.write_text("fake metadata", encoding="utf-8")
+        return str(image_path)
 
 
 @pytest.fixture
@@ -208,11 +215,12 @@ def test_generate_image_updates_session_history(ui_with_fake_generator):
     assert image.size == (512, 512)
     assert "Generation complete" in info
     assert "Seed: 42" in info
-    assert saved_path == "outputs/fake_image.png"
+    assert "fake_image_0.png" in saved_path
     assert len(gallery) == 1
     assert len(history) == 1
-    assert gallery[0][0] is image
+    assert Path(gallery[0][0]).is_file()
     assert "seed 42" in gallery[0][1]
+    assert Path(history[0]["metadata_path"]).is_file()
 
 
 def test_random_seed_sentinel_is_passed_as_none(ui_with_fake_generator):
@@ -291,7 +299,7 @@ def test_history_is_limited_to_ten_images(ui_with_fake_generator):
 
     assert len(gallery) == 10
     assert len(updated_history) == 10
-    assert updated_history[-1][1].endswith("seed 8")
+    assert updated_history[-1]["caption"].endswith("seed 8")
     assert updated_history[0][1] == "old 1"
 
 
