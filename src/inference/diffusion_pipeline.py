@@ -22,6 +22,7 @@ from diffusers import (
     DPMSolverMultistepScheduler,
     DDIMScheduler,
     LMSDiscreteScheduler,
+    PNDMScheduler,
 )
 
 from src.utils.config import InferenceConfig
@@ -35,6 +36,7 @@ SCHEDULER_MAP = {
     "ddim": DDIMScheduler,
     "dpm_solver": DPMSolverMultistepScheduler,
     "lms": LMSDiscreteScheduler,
+    "pndm": PNDMScheduler,
 }
 
 SCHEDULER_INFO = {
@@ -43,6 +45,7 @@ SCHEDULER_INFO = {
     "ddim": ("DDIM", "Classic scheduler"),
     "dpm_solver": ("DPM Solver", "High quality, efficient"),
     "lms": ("LMS", "Linear multistep scheduler"),
+    "pndm": ("PNDM", "Stable Diffusion 1.5 reference scheduler"),
 }
 
 MAX_SEED = 2**32 - 1

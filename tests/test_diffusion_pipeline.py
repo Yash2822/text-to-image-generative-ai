@@ -181,6 +181,24 @@ def test_set_scheduler_valid_name_switches(patched_diffusers):
     assert generator.current_scheduler == "dpm_solver"
 
 
+def test_pndm_reference_scheduler_can_be_selected(patched_diffusers):
+    generator = dp.StableDiffusionGenerator(
+        InferenceConfig(device="cpu", default_scheduler="pndm")
+    )
+    assert generator.current_scheduler == "pndm"
+
+    _, metadata = generator.generate_image(
+        prompt="a red sports car on a mountain road",
+        num_inference_steps=25,
+        guidance_scale=7.5,
+        seed=42,
+    )
+    assert metadata["scheduler"] == "pndm"
+    assert metadata["steps"] == 25
+    assert metadata["guidance_scale"] == 7.5
+    assert metadata["seed"] == 42
+
+
 def test_set_scheduler_unknown_name_returns_false_and_keeps_current(
     patched_diffusers,
 ):
