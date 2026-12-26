@@ -389,7 +389,11 @@ def test_main_defaults_to_local_only(monkeypatch):
 
     fake_config = SimpleNamespace(inference=InferenceConfig())
 
-    monkeypatch.setattr(app, "load_config", lambda path: fake_config)
+    loaded_config_paths = []
+    monkeypatch.setattr(
+        app, "load_config",
+        lambda path: (loaded_config_paths.append(path) or fake_config),
+    )
     monkeypatch.setattr(app, "StableDiffusionUI", FakeUI)
     monkeypatch.setattr(app.gr, "themes", SimpleNamespace(Soft=lambda: "soft"))
 
@@ -397,6 +401,7 @@ def test_main_defaults_to_local_only(monkeypatch):
 
     assert len(launch_calls) == 1
     assert launch_calls[0]["share"] is False
+    assert loaded_config_paths == ["configs/elevance_sd15_reference.yaml"]
 
 
 def test_main_enables_temporary_sharing_only_with_flag(monkeypatch):
@@ -426,3 +431,78 @@ def test_main_enables_temporary_sharing_only_with_flag(monkeypatch):
 
     assert len(launch_calls) == 1
     assert launch_calls[0]["share"] is True
+
+
+def test_main_accepts_config_override(monkeypatch):
+    loaded_config_paths = []
+
+    class FakeInterface:
+        def queue(self, **kwargs):
+            return self
+
+        def launch(self, **kwargs):
+            return None
+
+    class FakeUI:
+        def __init__(self, base_config):
+            self.base_config = base_config
+
+        def create_interface(self):
+            return FakeInterface()
+
+    fake_config = SimpleNamespace(inference=InferenceConfig())
+    monkeypatch.setattr(
+        app,
+        "load_config",
+        lambda path: (loaded_config_paths.append(path) or fake_config),
+    )
+    monkeypatch.setattr(app, "StableDiffusionUI", FakeUI)
+    monkeypatch.setattr(app.gr, "themes", SimpleNamespace(Soft=lambda: "soft"))
+
+    app.main(["--config", "configs/sd_baseline.yaml"])
+
+    assert loaded_config_paths == ["configs/sd_baseline.yaml"]
+
+
+def test_prompt_token_inspection_requires_initialized_model():
+    ui = app.StableDiffusionUI()
+    report = ui.inspect_prompts("a red car", "blurry")
+    assert "Initialize the model" in report
+
+
+def test_prompt_token_inspection_warns_when_text_exceeds_model_limit():
+    class FakeTokenizer:
+        model_max_length = 77
+
+        def __call__(self, text, **kwargs):
+            return {"input_ids": list(range(len(text.split()) + 2))}
+
+    ui = app.StableDiffusionUI()
+    ui.generator = SimpleNamespace(
+        pipe=SimpleNamespace(tokenizer=FakeTokenizer())
+    )
+
+    prompt = " ".join(["word"] * 80)
+    report = ui.inspect_prompts(prompt, "low quality")
+
+    assert "Prompt: 82/77 tokens" in report
+    assert "WARNING" in report
+    assert "Negative prompt: 4/77 tokens. OK." in report
+
+
+def test_prompt_token_inspection_reports_safe_prompt_lengths():
+    class FakeTokenizer:
+        model_max_length = 77
+
+        def __call__(self, text, **kwargs):
+            return {"input_ids": list(range(len(text.split()) + 2))}
+
+    ui = app.StableDiffusionUI()
+    ui.generator = SimpleNamespace(
+        pipe=SimpleNamespace(tokenizer=FakeTokenizer())
+    )
+
+    report = ui.inspect_prompts("a red car", "blurry and distorted")
+
+    assert "Prompt: 5/77 tokens. OK." in report
+    assert "Negative prompt: 5/77 tokens. OK." in report

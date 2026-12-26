@@ -342,6 +342,51 @@ class StableDiffusionUI:
             ],
         ]
 
+    def inspect_prompts(self, prompt: str, negative_prompt: str) -> str:
+        """Report CLIP token usage and warn before SD 1.5 truncates text."""
+        with self._model_lock:
+            if self.generator is None:
+                return (
+                    "Initialize the model to inspect token usage. "
+                    "Stable Diffusion 1.5 accepts up to 77 tokens per prompt."
+                )
+
+            pipe = getattr(self.generator, "pipe", None)
+            tokenizer = getattr(pipe, "tokenizer", None)
+            if tokenizer is None:
+                return "Prompt token inspection is unavailable for the selected backend."
+
+            max_tokens = int(getattr(tokenizer, "model_max_length", 77))
+
+            def summarize(label: str, text: str) -> str:
+                if not isinstance(text, str) or not text.strip():
+                    return f"{label}: empty"
+
+                encoded = tokenizer(
+                    text,
+                    add_special_tokens=True,
+                    truncation=False,
+                )
+                input_ids = encoded["input_ids"]
+                if hasattr(input_ids, "tolist"):
+                    input_ids = input_ids.tolist()
+                if input_ids and isinstance(input_ids[0], list):
+                    input_ids = input_ids[0]
+                token_count = len(input_ids)
+
+                if token_count > max_tokens:
+                    return (
+                        f"{label}: {token_count}/{max_tokens} tokens. WARNING: "
+                        f"approximately {token_count - max_tokens} tokens exceed "
+                        "the model limit and will be truncated."
+                    )
+                return f"{label}: {token_count}/{max_tokens} tokens. OK."
+
+            return "\n".join((
+                summarize("Prompt", prompt),
+                summarize("Negative prompt", negative_prompt),
+            ))
+
     @staticmethod
     def show_scheduler_info(scheduler: str) -> str:
         name, description = SCHEDULER_INFO.get(
@@ -417,6 +462,27 @@ class StableDiffusionUI:
             negative_prompt = gr.Textbox(
                 label="Negative Prompt", lines=2
             )
+            prompt_token_info = gr.Textbox(
+                label="Prompt Token Usage",
+                lines=2,
+                interactive=False,
+                value="Initialize the model to inspect prompt token usage.",
+            )
+            gr.Examples(
+                examples=self.get_example_prompts(),
+                inputs=[prompt, negative_prompt],
+                label="Example prompts",
+            )
+            prompt.change(
+                fn=self.inspect_prompts,
+                inputs=[prompt, negative_prompt],
+                outputs=prompt_token_info,
+            )
+            negative_prompt.change(
+                fn=self.inspect_prompts,
+                inputs=[prompt, negative_prompt],
+                outputs=prompt_token_info,
+            )
             generate_btn = gr.Button(
                 "Generate Image", variant="primary"
             )
@@ -431,7 +497,7 @@ class StableDiffusionUI:
                     )
                 with gr.Row():
                     steps = gr.Slider(
-                        10, 100, 20, step=1, label="Inference Steps"
+                        10, 100, 25, step=1, label="Inference Steps"
                     )
                     guidance = gr.Slider(
                         1.0, 20.0, 7.5, step=0.5,
@@ -545,6 +611,11 @@ def main(argv: list[str] | None = None) -> None:
         description="Run the Stable Diffusion Gradio application."
     )
     parser.add_argument(
+        "--config",
+        default="configs/elevance_sd15_reference.yaml",
+        help="YAML configuration to use (defaults to the verified SD 1.5 PNDM reference preset).",
+    )
+    parser.add_argument(
         "--share",
         action="store_true",
         help=(
@@ -554,7 +625,7 @@ def main(argv: list[str] | None = None) -> None:
     )
     args = parser.parse_args(argv)
 
-    config = load_config("configs/sd_baseline.yaml")
+    config = load_config(args.config)
     ui = StableDiffusionUI(base_config=config.inference)
     interface = ui.create_interface()
     interface.queue(max_size=2, default_concurrency_limit=1).launch(
