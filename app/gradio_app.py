@@ -382,7 +382,7 @@ class StableDiffusionUI:
                     )
                 return f"{label}: {token_count}/{max_tokens} tokens. OK."
 
-            return "\\n".join((
+            return "\n".join((
                 summarize("Prompt", prompt),
                 summarize("Negative prompt", negative_prompt),
             ))
