@@ -44,9 +44,14 @@ class FakeBaseGenerator:
             "offload_strategy": self.offload_strategy,
         }
 
-    def save_image(self, image, metadata):
-        self.save_calls.append((image, metadata))
-        return "outputs/base.png"
+    def save_image(self, image, metadata, output_dir=None):
+        folder = Path(output_dir or "outputs")
+        folder.mkdir(parents=True, exist_ok=True)
+        path = folder / "base.png"
+        image.save(path)
+        self.save_calls.append((image, metadata, str(path)))
+        path.with_name(path.stem + "_metadata.txt").write_text("fake base metadata", encoding="utf-8")
+        return str(path)
 
 
 class FakeLoRAGenerator:
@@ -95,9 +100,14 @@ class FakeLoRAGenerator:
             "offload_strategy": self.offload_strategy,
         }
 
-    def save_image(self, image, metadata):
-        self.save_calls.append((image, metadata))
-        return "outputs/lora.png"
+    def save_image(self, image, metadata, output_dir=None):
+        folder = Path(output_dir or "outputs")
+        folder.mkdir(parents=True, exist_ok=True)
+        path = folder / "lora.png"
+        image.save(path)
+        self.save_calls.append((image, metadata, str(path)))
+        path.with_name(path.stem + "_metadata.txt").write_text("fake LoRA metadata", encoding="utf-8")
+        return str(path)
 
 
 def build_ui(monkeypatch):
@@ -185,7 +195,7 @@ def test_lora_generation_forwards_strength_and_saves_metadata(monkeypatch, tmp_p
     assert image.size == (512, 512)
     assert generator.calls[0]["lora_scale"] == 1.3
     assert "LoRA strength: 1.3" in info
-    assert saved_path == "outputs/lora.png"
+    assert "lora.png" in saved_path
     assert len(gallery) == len(history) == 1
     assert "seed 42" in gallery[0][1]
 

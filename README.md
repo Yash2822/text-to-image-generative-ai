@@ -263,6 +263,12 @@ python -m scripts.smoke_test_sd `
 
 See [the ElevanceSkills reference-path review](docs/elevance_sd15_reference.md) for the repository comparison and reasons the unrelated Digimon LoRA and proof-of-concept GAN checkpoints are not used.
 
+### Text-to-Image Studio: session library and controls
+
+The Gradio application includes aspect-ratio presets and custom dimensions, editable negative-prompt presets, live prompt-token warnings, downloadable per-image history, exact regeneration from recorded settings, per-browser-session output folders and ZIP export. Clearing the in-browser gallery does not delete saved files.
+
+Generated assets are stored under `outputs/elevance_sd15_reference/sessions/<session-id>/`, with PNG, readable TXT metadata and machine-readable JSON metadata. Run `python -m app.gradio_app` to launch the Studio.
+
 ### Task 6: Run the Gradio application
 
 The supported backends are:
