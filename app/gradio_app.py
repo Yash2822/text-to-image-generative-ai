@@ -321,7 +321,6 @@ class StableDiffusionUI:
         save_image is retained for callback compatibility. Images are always
         persisted so history, downloads and exact regeneration remain available.
         """
-        del save_image
         history_items: HistoryRecords = list(history or [])
         gallery_before = self._gallery_from_history(history_items)
 
@@ -894,7 +893,7 @@ def main(argv: list[str] | None = None) -> None:
     ui = StableDiffusionUI(base_config=config.inference)
     interface = ui.create_interface()
     interface.queue(max_size=2, default_concurrency_limit=1).launch(
-        theme=gr.themes.Soft(primary_hue="blue", secondary_hue="slate"),
+        theme=gr.themes.Soft(),
         css=APP_CSS,
         share=args.share,
     )
