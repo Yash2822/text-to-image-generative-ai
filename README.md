@@ -279,6 +279,14 @@ $env:SD15_COCO_LORA_ADAPTER_DIR = "$HOME\sd_lora_runs\sd15_coco_lora\adapter"
 python -m app.gradio_app
 ```
 
+The app defaults to the verified `configs/elevance_sd15_reference.yaml` preset (Stable Diffusion 1.5, PNDM). Override it explicitly when comparing another scheduler/configuration:
+
+```powershell
+python -m app.gradio_app --config configs/sd_baseline.yaml
+```
+
+The prompt panel includes example prompts and a live CLIP token counter for both positive and negative prompts. It warns when text exceeds the Stable Diffusion 1.5 77-token limit and will be truncated.
+
 The app uses a single shared pipeline, releases the previous backend before switching, serializes model/generation work, and bounds the Gradio queue. Public sharing is disabled by default. To create a temporary public Gradio link for a demonstration, explicitly run:
 
 ```powershell
