@@ -282,7 +282,7 @@ def test_generation_error_preserves_existing_history(
     assert history == existing
 
 
-def test_history_is_limited_to_ten_images(ui_with_fake_generator):
+def test_history_is_limited_to_thirty_images(ui_with_fake_generator):
     ui = ui_with_fake_generator
     ui.initialize_generator(
         "Stable Diffusion 1.5 (Recommended)",
@@ -290,15 +290,15 @@ def test_history_is_limited_to_ten_images(ui_with_fake_generator):
     )
     history = [
         (Image.new("RGB", (8, 8)), f"old {index}")
-        for index in range(10)
+        for index in range(30)
     ]
 
     _, _, _, gallery, updated_history = ui.generate_image(
         "new image", "", 512, 512, 20, 7.5, "euler_a", 8, False, history
     )
 
-    assert len(gallery) == 10
-    assert len(updated_history) == 10
+    assert len(gallery) == 30
+    assert len(updated_history) == 30
     assert updated_history[-1]["caption"].endswith("seed 8")
     assert updated_history[0][1] == "old 1"
 
