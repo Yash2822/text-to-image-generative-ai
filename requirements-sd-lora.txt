@@ -1,4 +1,4 @@
 # Optional dependencies required by Task 5 LoRA training and adapter export.
 # Install after selecting a PyTorch build appropriate for the machine.
-peft>=0.20.0,<0.21
+peft>=0.21.3,<0.22
 accelerate>=1.15.0,<2
