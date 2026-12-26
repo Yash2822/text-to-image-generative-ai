@@ -391,7 +391,7 @@ class StableDiffusionUI:
                         "caption": caption,
                         "metadata": metadata,
                     }
-                    saved_path_text = f"Image: {image_path}\\nSession folder: {session_dir}"
+                    saved_path_text = f"Image: {image_path}\nSession folder: {session_dir}"
                 else:
                     # Non-persistent calls remain visible in the current UI response only.
                     record = (image, caption)
@@ -400,7 +400,6 @@ class StableDiffusionUI:
                 updated_history = (history_items + [record])[-MAX_HISTORY_ITEMS:]
                 updated_gallery = self._gallery_from_history(updated_history)
                 info_text = self._format_generation_info(metadata)
-                saved_path_text = f"Image: {image_path}\nSession folder: {session_dir}"
                 return image, info_text, saved_path_text, updated_gallery, updated_history
 
             except Exception as exc:
