@@ -12,7 +12,7 @@ import pytest
 from PIL import Image
 
 from app import gradio_app as app
-from src.utils.config import InferenceConfig
+from src.utils.config import InferenceConfig, load_config
 
 
 class FakeGenerator:
@@ -506,3 +506,103 @@ def test_prompt_token_inspection_reports_safe_prompt_lengths():
 
     assert "Prompt: 5/77 tokens. OK." in report
     assert "Negative prompt: 5/77 tokens. OK." in report
+
+
+def test_elevance_reference_config_uses_sd15_pndm_defaults():
+    config = load_config("configs/elevance_sd15_reference.yaml")
+
+    assert config.inference.pretrained_model_id == app.SD15_MODEL_ID
+    assert config.inference.default_scheduler == "pndm"
+    assert config.inference.output_dir == "outputs/elevance_sd15_reference"
+
+
+def test_example_prompts_are_positive_negative_pairs():
+    examples = app.StableDiffusionUI.get_example_prompts()
+
+    assert len(examples) >= 3
+    assert all(
+        isinstance(pair, list)
+        and len(pair) == 2
+        and all(isinstance(value, str) and value.strip() for value in pair)
+        for pair in examples
+    )
+
+
+def test_gradio_examples_are_attached_to_prompt_inputs(
+    ui_with_fake_generator, monkeypatch
+):
+    captured = {}
+    original_examples = app.gr.Examples
+
+    def capture_examples(*args, **kwargs):
+        captured["examples"] = kwargs.get("examples", args[0] if args else None)
+        captured["inputs"] = kwargs.get("inputs")
+        return original_examples(*args, **kwargs)
+
+    monkeypatch.setattr(app.gr, "Examples", capture_examples)
+
+    interface = ui_with_fake_generator.create_interface()
+
+    assert isinstance(interface, gr.Blocks)
+    assert captured["examples"] == app.StableDiffusionUI.get_example_prompts()
+    assert captured["inputs"] is not None
+    assert len(captured["inputs"]) == 2
+
+
+def test_generation_forwards_negative_prompt_and_all_reference_controls(
+    ui_with_fake_generator,
+):
+    ui = ui_with_fake_generator
+    ui.initialize_generator(
+        "Stable Diffusion 1.5 (Recommended)",
+        "CPU (Slower)",
+    )
+
+    image, info, saved_path, gallery, history = ui.generate_image(
+        prompt="a red motorcycle on a mountain road",
+        negative_prompt="cars, blurry, low quality",
+        width=768,
+        height=512,
+        steps=25,
+        guidance=7.5,
+        scheduler="pndm",
+        seed=12345,
+        save_image=False,
+    )
+
+    call = FakeGenerator.instances[-1].generate_calls[-1]
+    assert call == {
+        "prompt": "a red motorcycle on a mountain road",
+        "negative_prompt": "cars, blurry, low quality",
+        "width": 768,
+        "height": 512,
+        "num_inference_steps": 25,
+        "guidance_scale": 7.5,
+        "scheduler": "pndm",
+        "seed": 12345,
+    }
+    assert image.size == (768, 512)
+    assert "Scheduler: pndm" in info
+    assert saved_path == ""
+    assert len(gallery) == 1
+    assert history == gallery
+
+
+def test_prompt_token_inspection_warns_for_overlong_negative_prompt():
+    class FakeTokenizer:
+        model_max_length = 77
+
+        def __call__(self, text, **kwargs):
+            return {"input_ids": list(range(len(text.split()) + 2))}
+
+    ui = app.StableDiffusionUI()
+    ui.generator = SimpleNamespace(
+        pipe=SimpleNamespace(tokenizer=FakeTokenizer())
+    )
+
+    negative_prompt = " ".join(["undesired"] * 80)
+    report = ui.inspect_prompts("a red motorcycle", negative_prompt)
+
+    assert "Prompt: 5/77 tokens. OK." in report
+    assert "Negative prompt: 82/77 tokens. WARNING" in report
+    assert "will be truncated" in report
