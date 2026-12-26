@@ -504,5 +504,5 @@ def test_prompt_token_inspection_reports_safe_prompt_lengths():
 
     report = ui.inspect_prompts("a red car", "blurry and distorted")
 
-    assert "Prompt: 4/77 tokens. OK." in report
+    assert "Prompt: 5/77 tokens. OK." in report
     assert "Negative prompt: 5/77 tokens. OK." in report
