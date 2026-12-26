@@ -294,7 +294,7 @@ def test_history_is_limited_to_thirty_images(ui_with_fake_generator):
     ]
 
     _, _, _, gallery, updated_history = ui.generate_image(
-        "new image", "", 512, 512, 20, 7.5, "euler_a", 8, False, history
+        "new image", "", 512, 512, 20, 7.5, "euler_a", 8, True, history
     )
 
     assert len(gallery) == 30

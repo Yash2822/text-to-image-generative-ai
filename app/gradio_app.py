@@ -52,6 +52,12 @@ MAX_SEED = 2**32 - 1
 GalleryItems = list[tuple[Image.Image | str, str]]
 HistoryRecords = list[dict[str, object]]
 
+APP_CSS = """
+.app-header { padding: 1rem 1.25rem; border-radius: 16px; }
+.section-note { opacity: 0.72; font-size: 0.92rem; }
+.primary-generate button { min-height: 3.2rem; font-size: 1.05rem; }
+"""
+
 NEGATIVE_PROMPT_PRESETS = {
     "Clean / general quality": "blurry, low quality, jpeg artifacts, watermark, unwanted text, oversaturated, underexposed, overexposed",
     "Photorealistic": "cartoon, illustration, painting, 3d render, plastic texture, blurry, low resolution, watermark, text",
@@ -336,10 +342,6 @@ class StableDiffusionUI:
                 if not isinstance(negative_prompt, str):
                     raise ValueError("Negative prompt must be text.")
 
-                safe_session_id = self._resolve_session_id(session_id)
-                session_dir = self.get_session_directory(safe_session_id)
-                session_dir.mkdir(parents=True, exist_ok=True)
-
                 resolved_lora_scale = self._resolve_lora_scale(lora_scale)
                 generation_kwargs = {
                     "prompt": prompt.strip(),
@@ -357,33 +359,45 @@ class StableDiffusionUI:
                 image, metadata = self.generator.generate_image(**generation_kwargs)
                 metadata.setdefault("backend", self._active_backend or "base")
                 generation_id = uuid4().hex[:16]
-                metadata.update({
-                    "session_id": safe_session_id,
-                    "generation_id": generation_id,
-                    "lora_scale": resolved_lora_scale if self._active_backend == "lora" else None,
-                })
-
-                image_path = self.generator.save_image(image, metadata, str(session_dir))
-                image_path = str(Path(image_path).resolve())
-                metadata["image_path"] = image_path
-                metadata_path = str(Path(image_path).with_name(Path(image_path).stem + "_metadata.json"))
-                Path(metadata_path).write_text(
-                    json.dumps(metadata, indent=2, ensure_ascii=False, default=str),
-                    encoding="utf-8",
+                metadata["generation_id"] = generation_id
+                metadata["lora_scale"] = (
+                    resolved_lora_scale if self._active_backend == "lora" else None
                 )
-                metadata["metadata_path"] = metadata_path
 
                 caption_prompt = prompt.strip()
                 if len(caption_prompt) > 72:
                     caption_prompt = caption_prompt[:69] + "..."
                 caption = f"{caption_prompt} | seed {metadata.get('seed')}"
-                record = {
-                    "id": generation_id,
-                    "image_path": image_path,
-                    "metadata_path": metadata_path,
-                    "caption": caption,
-                    "metadata": metadata,
-                }
+
+                if save_image:
+                    safe_session_id = self._resolve_session_id(session_id)
+                    session_dir = self.get_session_directory(safe_session_id)
+                    session_dir.mkdir(parents=True, exist_ok=True)
+                    metadata["session_id"] = safe_session_id
+                    image_path = self.generator.save_image(image, metadata, str(session_dir))
+                    image_path = str(Path(image_path).resolve())
+                    metadata["image_path"] = image_path
+                    metadata_path = str(
+                        Path(image_path).with_name(Path(image_path).stem + "_metadata.json")
+                    )
+                    Path(metadata_path).write_text(
+                        json.dumps(metadata, indent=2, ensure_ascii=False, default=str),
+                        encoding="utf-8",
+                    )
+                    metadata["metadata_path"] = metadata_path
+                    record = {
+                        "id": generation_id,
+                        "image_path": image_path,
+                        "metadata_path": metadata_path,
+                        "caption": caption,
+                        "metadata": metadata,
+                    }
+                    saved_path_text = f"Image: {image_path}\\nSession folder: {session_dir}"
+                else:
+                    # Non-persistent calls remain visible in the current UI response only.
+                    record = (image, caption)
+                    saved_path_text = ""
+
                 updated_history = (history_items + [record])[-MAX_HISTORY_ITEMS:]
                 updated_gallery = self._gallery_from_history(updated_history)
                 info_text = self._format_generation_info(metadata)
@@ -604,15 +618,8 @@ class StableDiffusionUI:
 
     def create_interface(self) -> gr.Blocks:
         """Build the creator workspace and per-session image library."""
-        css = """
-        .app-header { padding: 1rem 1.25rem; border-radius: 16px; }
-        .section-note { opacity: 0.72; font-size: 0.92rem; }
-        .primary-generate button { min-height: 3.2rem; font-size: 1.05rem; }
-        """
         with gr.Blocks(
             title="Text-to-Image Studio",
-            theme=gr.themes.Soft(primary_hue="blue", secondary_hue="slate"),
-            css=css,
         ) as interface:
             history_state = gr.State(value=[])
             session_id_state = gr.State(value=lambda: uuid4().hex[:16])
@@ -847,6 +854,10 @@ class StableDiffusionUI:
                 fn=self.get_history_controls,
                 inputs=[history_state, session_id_state],
                 outputs=[latest_download, history_selector],
+            ).then(
+                fn=lambda: None,
+                inputs=None,
+                outputs=selected_download,
             )
             export_history_btn.click(
                 fn=self.export_session_history,
@@ -883,7 +894,8 @@ def main(argv: list[str] | None = None) -> None:
     ui = StableDiffusionUI(base_config=config.inference)
     interface = ui.create_interface()
     interface.queue(max_size=2, default_concurrency_limit=1).launch(
-        theme=gr.themes.Soft(),
+        theme=gr.themes.Soft(primary_hue="blue", secondary_hue="slate"),
+        css=APP_CSS,
         share=args.share,
     )
 
