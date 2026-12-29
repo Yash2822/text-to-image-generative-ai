@@ -10,8 +10,9 @@ The repository deliberately preserves experimental outcomes, including models th
 **Latest published release:** [`v1.2.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.2.0) (20 December 2026)  
 **Published releases:** [`v1.0.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.0.0) · [`v1.1.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.1.0) · [`v1.2.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.2.0)  
 **v1.2.0 release commit:** `37dc5f88e65cfc21987b9fecef6ddda18be43596`  
-**Post-PR #14 main CI:** 355 passed on Ubuntu and 355 on Windows (20 December 2026; [run 50608965396](https://github.com/Yash2822/text-to-image-generative-ai/actions/runs/50608965396)).  
-**Recorded GPU regression:** 349 tests passed in 28.07 seconds on the Windows RTX 3050 environment (17 December 2026).
+**Application baseline reviewed for finalization:** `f0060fe24bd31489b891634a1e33ab3336eaa92d` (26 December 2026; before this documentation-only PR).  
+**Latest main CI:** 383 tests passed on Windows and 383 on Ubuntu (26 December 2026; [run 51975700338](https://github.com/Yash2822/text-to-image-generative-ai/actions/runs/51975700338)); each platform reports one upstream FastAPI/OpenTelemetry deprecation warning.  
+**Verified GPU inference:** Stable Diffusion 1.5 + PNDM generated a 512 × 512 image in 30.70 seconds on the RTX 3050 Laptop GPU; peak allocated VRAM was 1.17 GB.  
 
 > **Research status:** The six implementation work packages have been developed and evaluated. The COCO GAN experiments did not achieve competitive semantic image quality, the attention variant did not outperform its baseline, and the COCO LoRA did not demonstrate an aggregate improvement over base SD 1.5. These findings are documented rather than hidden.
 
@@ -24,7 +25,7 @@ The repository deliberately preserves experimental outcomes, including models th
 | 3. Conditional GAN | COCO-specific text-conditioned GAN, trainer, checkpointing and evaluation | Training/inference path implemented; semantic image quality remains inadequate |
 | 4. Attention-enhanced GAN | Spatial self-attention variant with matched baseline evaluation | No demonstrated advantage over the baseline |
 | 5. SD 1.5 COCO LoRA | Low-VRAM LoRA training, adapter export, inference and paired evaluation | Adapter trained; no aggregate improvement over base SD 1.5 demonstrated |
-| 6. End-to-end application | Gradio app with base SD 1.5 and experimental COCO LoRA backends | Both generation paths integrated; SD 2.1 is not a supported UI option |
+| 6. End-to-end application | Gradio Studio with base SD 1.5 and experimental COCO LoRA backends | Includes aspect-ratio presets, editable negative-prompt presets, prompt-token warnings, session history, downloads, ZIP export and exact regeneration; SD 2.1 is not supported |
 
 ## Internship task mapping
 
@@ -308,6 +309,16 @@ python -m app.gradio_app
 A Gradio share link is a temporary tunnel to the application running on your machine. It is not permanent hosting, and the application must remain running for the link to work. Do not use this mode for sensitive prompts, private images or confidential data. The LoRA backend fails visibly when the adapter directory or weights are unavailable.
 
 For the 4 GB RTX 3050, use 512×512 images, moderate inference steps, and one generation at a time. Sequential CPU offloading reduces GPU memory pressure at the cost of speed. See [Task 6 integration notes](docs/task6_lora_integration.md).
+
+## Final application and verification status
+
+The latest application changes were merged through PRs #19, #26, #27 and #28. The Gradio Studio has separate Create and History & Downloads workspaces, aspect-ratio presets, editable negative-prompt presets, positive/negative prompt token warnings, individual image downloads, per-session output folders, JSON/TXT metadata, session ZIP export and exact regeneration from recorded settings.
+
+The author reports that the manual UI acceptance checklist and regeneration were completed. Session ZIP creation was observed, but the actual browser download of both a PNG and ZIP was not independently completed. The history index is kept in the active Gradio session and is not automatically reconstructed after a server restart; image and metadata files persist on disk.
+
+The CI workflow validates the application and callback contracts using mocks. It does not run diffusion generation or assess image quality. The separate RTX 3050 smoke test verifies real Stable Diffusion 1.5 inference with PNDM, FP16 and sequential CPU offloading.
+
+Five open Dependabot PRs (#20-#24) update Gradio, PyYAML, PEFT, Matplotlib and Pillow. No Actions runs were found for their PR head commits during the 29 December 2026 review. They are maintenance candidates, not part of the completed internship work, and should not be merged without a fresh CI run.
 
 ## Six-task project showcase
 
