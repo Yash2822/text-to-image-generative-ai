@@ -17,7 +17,7 @@ The v1.2.0 tag is an immutable release snapshot at commit `37dc5f88e65cfc21987b9
 | Item | Verified state |
 |---|---|
 | Public repository | [Yash2822/text-to-image-generative-ai](https://github.com/Yash2822/text-to-image-generative-ai) |
-| Default branch | `main` at `f0060fe24bd31489b891634a1e33ab3336eaa92d` (26 December 2026) |
+| Application baseline reviewed | `f0060fe24bd31489b891634a1e33ab3336eaa92d` (26 December 2026; this PR contains documentation only) |
 | Branch protection | Enabled on `main` |
 | PR #9 | Merged; adds opt-in temporary Gradio sharing |
 | PR #10 | Merged; corrects publication and submission status documentation |

@@ -10,7 +10,7 @@ The repository deliberately preserves experimental outcomes, including models th
 **Latest published release:** [`v1.2.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.2.0) (20 December 2026)  
 **Published releases:** [`v1.0.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.0.0) · [`v1.1.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.1.0) · [`v1.2.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.2.0)  
 **v1.2.0 release commit:** `37dc5f88e65cfc21987b9fecef6ddda18be43596`  
-**Current main commit:** `f0060fe24bd31489b891634a1e33ab3336eaa92d` (26 December 2026).  
+**Application baseline reviewed for finalization:** `f0060fe24bd31489b891634a1e33ab3336eaa92d` (26 December 2026; before this documentation-only PR).  
 **Latest main CI:** 383 tests passed on Windows and 383 on Ubuntu (26 December 2026; [run 51975700338](https://github.com/Yash2822/text-to-image-generative-ai/actions/runs/51975700338)); each platform reports one upstream FastAPI/OpenTelemetry deprecation warning.  
 **Verified GPU inference:** Stable Diffusion 1.5 + PNDM generated a 512 × 512 image in 30.70 seconds on the RTX 3050 Laptop GPU; peak allocated VRAM was 1.17 GB.  
 
