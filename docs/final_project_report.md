@@ -9,9 +9,11 @@
 **Project release:** v1.2.0 (published GitHub release; immutable tag target `37dc5f88`, 20 December 2026)  
 **Primary environment:** Windows, Python 3.10, NVIDIA GeForce RTX 3050 Laptop GPU (4 GB VRAM)  
 **Dataset:** MS COCO 2017  
-**Recorded Windows GPU regression:** 349 passed in 28.07 seconds (17 December 2026)  
-**Post-PR #14 main CI:** 355 passed on Ubuntu and 355 on Windows (20 December 2026; [run 50608965396](https://github.com/Yash2822/text-to-image-generative-ai/actions/runs/50608965396))  
-**Full showcase run:** All six stages passed (17 December 2026)
+**Historical Windows GPU regression:** 349 passed in 28.07 seconds (17 December 2026)  
+**Latest main commit:** `f0060fe24bd31489b891634a1e33ab3336eaa92d` (26 December 2026)  
+**Latest cross-platform CI:** 383 passed on Windows and 383 on Ubuntu (26 December 2026; [run 51975700338](https://github.com/Yash2822/text-to-image-generative-ai/actions/runs/51975700338))  
+**Full showcase run:** All six stages passed (17 December 2026)  
+**Final application update:** Gradio Studio session-library improvements merged in PR #28
 
 ---
 
@@ -21,7 +23,7 @@ This project develops a modular text-to-image experimentation and inference syst
 
 The project emphasizes software engineering under constrained hardware, including modular model/data boundaries, deterministic sampling, checkpoint validation and resumption, low-memory model loading, unit tests, metadata capture and paired evaluation. The principal research finding is that successful implementation does not guarantee improved generative quality. The COCO GAN variants did not reach adequate semantic image quality, spatial self-attention did not outperform the matched GAN baseline in the recorded evaluation, and the trained COCO LoRA did not demonstrate an aggregate improvement over the pretrained Stable Diffusion 1.5 model. Consequently, the application retains base SD 1.5 as its recommended backend and presents COCO LoRA as experimental.
 
-The final Windows test run after the Matplotlib Agg test-backend correction and Showcase Runner integration completed with **349 passed in 28.07 seconds**. The Showcase Runner's full profile also completed all six stages on the target RTX 3050 Laptop GPU. The run used representative COCO image samples for its Task 1 demonstration; it did not repeat the original full-dataset audit. The report distinguishes that demonstration from the original full audit evidence.
+The historical target-machine Windows regression after the Matplotlib Agg test-backend correction and Showcase Runner integration completed with **349 passed in 28.07 seconds**. The later main-branch CI run after the final Gradio Studio upgrade completed with **383 passed on Windows and 383 passed on Ubuntu**. The Showcase Runner's full profile completed all six stages on the target RTX 3050 Laptop GPU. Its Task 1 demonstration used representative COCO image samples; it did not repeat the original full-dataset audit. The report distinguishes that demonstration from the original full audit evidence.
 
 ---
 
@@ -308,9 +310,15 @@ The application includes:
 - Scheduler selection and scheduler description.
 - Fixed or random seed selection.
 - COCO LoRA adapter directory and strength controls.
-- Generated image and metadata display.
-- Optional image saving.
-- Session-specific generation history capped at ten items.
+- Generated image and generation-settings display.
+- Aspect-ratio presets (square, portrait, landscape, wide and story) plus custom dimensions.
+- Editable negative-prompt presets for general quality, photorealism, portrait/anatomy, products and architecture.
+- Live token-count warnings for positive and negative prompts at the Stable Diffusion 1.5 CLIP context limit.
+- Per-browser-session output folders with PNG, readable TXT metadata and structured JSON metadata.
+- Recent generation history capped at thirty in-session records, with individual and latest-image download controls.
+- One-click regeneration from a selected record, reusing its positive and negative prompts, dimensions, steps, guidance, scheduler, seed and backend settings.
+- Complete session ZIP export containing saved images and metadata sidecars.
+- Clearing the in-browser gallery does not delete the persisted session files; the history index is not automatically rebuilt after a server restart.
 - Memory usage reporting.
 - Explicit model initialization.
 - Backend-switching lifecycle that unloads the previous pipeline before loading another.
@@ -324,7 +332,7 @@ The app targets the 4 GB RTX 3050. Sequential CPU offload and VAE slicing reduce
 
 ### 7.4 Integration tests and real GPU validation
 
-The mocked integration tests cover backend selection, caching, switching, missing adapter errors, LoRA scale forwarding, metadata and generation history. The complete target-machine Windows test suite passed after the Matplotlib Agg backend correction and Showcase Runner integration: **349 passed in 28.07 seconds**. Real GPU image generation was manually carried out through both Base SD 1.5 and COCO LoRA modes. The full Showcase Runner also loaded and generated through the configured GAN checkpoints and both diffusion backends.
+The mocked integration tests cover backend selection, caching, switching, missing adapter errors, LoRA scale forwarding, metadata and generation history. The historical target-machine Windows regression suite passed after the Matplotlib Agg backend correction and Showcase Runner integration: **349 passed in 28.07 seconds**. The latest main-branch CI after PR #28 passed **383 tests on Windows and 383 on Ubuntu**. Real GPU image generation was manually carried out through both Base SD 1.5 and COCO LoRA modes. The full Showcase Runner also loaded and generated through the configured GAN checkpoints and both diffusion backends.
 
 The Showcase Runner's Task 6 stage constructs the Gradio Blocks interface and validates the supported backend registry and serialized queue configuration. It does not itself launch a browser session. The separate manual Gradio smoke test confirms that the application generated images through both supported backends.
 
@@ -408,7 +416,7 @@ The Gradio UI was launched locally and used to generate images through both supp
 1. Stable Diffusion 1.5 (Recommended).
 2. Stable Diffusion 1.5 + COCO LoRA (Experimental).
 
-The model dropdown does not offer SD 2.1. Base SD 1.5 remains the default. The COCO LoRA backend requires the adapter files and does not silently fall back to the base model if they are unavailable. The supplied UI comparison showed the base output visually better than the LoRA-strength-1 output. A separate scale-zero comparison produced pixel-identical supplied outputs, although the image files alone do not preserve the full generation settings; it is therefore not treated as independent proof of a particular UI control setting.
+The model dropdown does not offer SD 2.1. Base SD 1.5 with the PNDM reference preset remains the default. The COCO LoRA backend requires the adapter files and does not silently fall back to the base model if they are unavailable. The supplied UI comparison showed the base output visually better than the LoRA-strength-1 output. A separate scale-zero comparison produced pixel-identical supplied outputs, although the image files alone do not preserve the full generation settings; it is therefore not treated as independent proof of a particular UI control setting.
 
 The showcase's Task 6 stage validates Gradio construction, supported backend registration and serialized queue configuration. It does not itself launch a browser or replace the separate manual UI generation check.
 
@@ -423,11 +431,13 @@ The showcase's Task 6 stage validates Gradio construction, supported backend reg
 | SD 1.5 COCO LoRA | Training, export, paired evaluation and inference completed; no aggregate improvement demonstrated |
 | Gradio base/LoRA integration | Both backends manually exercised; backend lifecycle and error handling covered by tests |
 | Six-task showcase | Full run completed with all six stages PASS |
-| Automated test suite | 349 passed in 28.07 seconds in the supplied Windows run |
-| Published GitHub releases | v1.0.0, v1.1.0 and v1.2.0 published; all three releases retain their immutable historical tag targets |
-| Post-merge cross-platform CI | 355 passed on Ubuntu and 355 passed on Windows (20 December 2026) |
+| Historical Windows GPU regression | 349 passed in 28.07 seconds (17 December 2026) |
+| Latest main-branch cross-platform CI | 383 passed on Windows and 383 passed on Ubuntu (26 December 2026) |
+| Gradio Studio application | PR #28 merged; aspect presets, negative-prompt presets, session history, downloads, regeneration and ZIP export implemented |
+| Manual Gradio acceptance | User confirmed interface acceptance and successful regeneration; browser PNG/ZIP download transfer not independently completed |
+| Published GitHub releases | v1.0.0, v1.1.0 and v1.2.0 published; v1.2.0 remains the latest immutable tag |
 
-### 9.5 External submission delivery status (20 December 2026)
+### 9.5 External submission delivery status (29 December 2026)
 
 The public GitHub publication blocker recorded in the earlier 18 December audit has been resolved.
 
@@ -436,8 +446,11 @@ The public GitHub publication blocker recorded in the earlier 18 December audit 
 - All three GitHub Releases are published: [v1.0.0](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.0.0), [v1.1.0](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.1.0) and [v1.2.0](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.2.0). All three tags retain their recorded release targets; v1.2.0 is not intended to move with subsequent main-branch maintenance commits.
 - PR #11 is merged. It adds bounded dependency ranges, LoRA-stack validation in CI, safer Showcase Runner exit-code semantics, missing-VAE regression tests, full key-package environment capture and accurate learning-rate logging in LoRA training metrics.
 - PR #12 is merged and synchronizes the final public README, repository audit and engineering-report delivery addendum.
-- GitHub Actions run [50608965396](https://github.com/Yash2822/text-to-image-generative-ai/actions/runs/50608965396), run on protected `main` after PR #14 merged, passed: 355 tests on Ubuntu and 355 on Windows. Each platform reports one upstream FastAPI/OpenTelemetry deprecation warning.
-- The five older Dependabot PRs (#4-#8) were closed as superseded by the consolidated dependency policy. No open pull requests remained after stabilization.
+- PR #19 added the Stable Diffusion 1.5 / PNDM reference inference preset. PRs #26 and #27 added prompt-token and reference-workflow tests. PR #28 upgraded the Gradio Studio with session-based image history, aspect-ratio and negative-prompt presets, downloads, exact regeneration and ZIP export. All are merged.
+- GitHub Actions run [51975700338](https://github.com/Yash2822/text-to-image-generative-ai/actions/runs/51975700338), run on the latest protected `main`, passed 383 tests on Windows and 383 on Ubuntu. Each platform reports one upstream FastAPI/OpenTelemetry deprecation warning.
+- The latest published release remains v1.2.0, pinned to its immutable 20 December tag target. The subsequent merged application work is on main and has not yet been tagged as a new release.
+- Five Dependabot PRs (#20-#24) are currently open for Gradio, PyYAML, PEFT, Matplotlib and Pillow. No workflow runs were found for their head commits during the 29 December review; these updates remain optional maintenance and are not part of the internship acceptance baseline.
+- The author reports that the updated UI's manual acceptance checklist and regeneration were completed. Session ZIP creation was observed, but the browser download of the ZIP and an individual PNG was not independently completed.
 
 The Gradio application was manually exercised through both supported backends on 20 December 2026. A temporary public share URL, `https://dfe798ad34dbd55cae.gradio.live`, was confirmed working by the project author on that date. This is a temporary Gradio tunnel, not permanent hosting. Gradio described it as best-effort for up to one week, and it requires the local application and machine to remain active. The URL must be rechecked or regenerated before an evaluator relies on it.
 
@@ -469,7 +482,7 @@ The most important result is not that every model improved. It is that the proje
 
 The application therefore uses base SD 1.5 as the recommended backend and retains the COCO LoRA as an experimental option. The GAN variants remain documented research artifacts rather than end-user generation choices.
 
-The six implementation work packages have been completed, the recorded Windows regression suite passed with 349 tests, and the supplementary Showcase Runner executed all six stages successfully using the saved model artifacts. The public repository contains the completed project on protected `main`; the three GitHub Releases `v1.0.0`, `v1.1.0` and `v1.2.0` are published with their historical tag targets preserved. PR #11 completed the final stabilization pass. PR #14 updated the publication addendum. The post-PR #14 CI run passed with 355 tests on Ubuntu and 355 on Windows. The Gradio application was manually exercised through Base SD 1.5 and the experimental COCO LoRA; a temporary public share URL was also tested, but it is not permanent hosting. The remaining work is portal-specific checklist verification and final submission, not further model development.
+The six implementation work packages have been completed, and the supplementary Showcase Runner executed all six stages successfully using the saved model artifacts. The latest main-branch CI run passed with 383 tests on Windows and 383 on Ubuntu. PR #28 upgraded the Gradio Studio and is merged on protected `main`. The final application uses base SD 1.5 with the verified PNDM reference configuration; the COCO LoRA remains an experimental comparison backend. The user completed the manual UI acceptance checklist and confirmed exact regeneration works. The session ZIP file was created, but the browser download transfer of the ZIP and an individual PNG remains unverified. The remaining work is limited to the final file-download check and internship-portal submission, not further model development.
 
 ---
 
@@ -483,7 +496,7 @@ The runner is published in GitHub release [`v1.1.0`](https://github.com/Yash2822
 
 ### 12.2 Work intentionally outside the internship submission scope
 
-Potential future improvements include a controlled Model Comparison Lab, additional Gradio usability work and a separately evaluated LoRA V2 experiment. These are not required for the six assigned work packages and are intentionally deferred until after the one-time internship submission. The Showcase Runner is retained because it validates and demonstrates the existing six tasks within the same training project. Any later feature work should remain on separate branches so the submitted baseline remains reproducible.
+Potential post-submission improvements include rehydrating the Gradio history index from persisted session folders after a server restart, a controlled Model Comparison Lab, permanent hosted inference and a separately evaluated LoRA V2 experiment. These are not required for the six assigned work packages and are intentionally deferred until after the one-time internship submission. The Showcase Runner is retained because it validates and demonstrates the existing six tasks within the same training project. Any later feature work should remain on separate branches so the submitted baseline remains reproducible.
 
 ## Appendix A. Key commands
 

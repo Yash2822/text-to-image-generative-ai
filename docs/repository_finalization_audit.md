@@ -1,6 +1,6 @@
 # Repository and Submission Readiness Audit
 
-**Audit date:** 20 December 2026  
+**Audit date:** 29 December 2026  
 **Repository:** https://github.com/Yash2822/text-to-image-generative-ai  
 **Default branch:** `main`  
 **Latest published release:** `v1.2.0`  
@@ -8,7 +8,7 @@
 
 ## Executive result
 
-The repository-publication blocker recorded on 18 December has been resolved. The public default branch contains the completed six-task implementation, Showcase Runner, Gradio application, test suite and project documentation. Pull requests #9, #10, #11, #12, #13 and #14 are merged. PR #11 contains final project stabilization changes; PR #12 synchronizes the delivery documentation, PR #13 corrects earlier CI references, and PR #14 updates the publication addendum. Releases v1.0.0, v1.1.0 and v1.2.0 are published. The five standalone Dependabot update PRs (#4-#8) were closed as superseded by the consolidated dependency policy in PR #11.
+The repository-publication blocker recorded on 18 December has been resolved. The public default branch contains the completed six-task implementation, Showcase Runner, Stable Diffusion 1.5 reference inference path, upgraded Gradio Studio, test suite and project documentation. PRs #19, #26, #27 and #28 are merged after the earlier publication/stabilization PRs. The latest published release remains v1.2.0; the current main branch has moved beyond that immutable release tag. Five new Dependabot update PRs (#20-#24) are open and are treated as optional maintenance, not blockers for internship submission.
 
 The v1.2.0 tag is an immutable release snapshot at commit `37dc5f88e65cfc21987b9fecef6ddda18be43596`. Later code, dependency, testing and documentation maintenance commits advance `main`; they do not move or replace the published release tag.
 
@@ -17,16 +17,20 @@ The v1.2.0 tag is an immutable release snapshot at commit `37dc5f88e65cfc21987b9
 | Item | Verified state |
 |---|---|
 | Public repository | [Yash2822/text-to-image-generative-ai](https://github.com/Yash2822/text-to-image-generative-ai) |
-| Default branch | `main` |
+| Default branch | `main` at `f0060fe24bd31489b891634a1e33ab3336eaa92d` (26 December 2026) |
 | Branch protection | Enabled on `main` |
 | PR #9 | Merged; adds opt-in temporary Gradio sharing |
 | PR #10 | Merged; corrects publication and submission status documentation |
 | PR #11 | Merged; final dependency, CI, Showcase Runner, regression-test and LoRA-metrics stabilization |
 | PR #12 | Merged; synchronizes final publication status and engineering-report addendum |
 | PR #13 | Merged; corrects CI references in publication documentation |
-| PR #14 | Merged; updates the publication addendum PDF to the latest main CI result |
+| PR #14 | Merged; updates the publication addendum PDF to the then-current main CI result |
+| PR #19 | Merged; adds the ElevanceSkills SD 1.5 / PNDM reference inference preset |
+| PR #26 | Merged; fixes prompt-token test expectation and aligns the SD 1.5 reference defaults |
+| PR #27 | Merged; adds regression tests for reference configuration and prompt handling |
+| PR #28 | Merged; upgrades Gradio Studio with session library, downloads, regeneration, aspect-ratio and negative-prompt controls |
 | Superseded Dependabot PRs | #4-#8 closed after the consolidated dependency policy was merged |
-| Open pull requests | None after the final stabilization review |
+| Open Dependabot PRs | #20 Gradio, #21 PyYAML, #22 PEFT, #23 Matplotlib, #24 Pillow; optional maintenance only. No Actions runs were found for their head commits during the 29 December review. |
 | Latest release | [v1.2.0](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.2.0) |
 
 ### Published release targets
@@ -38,6 +42,38 @@ The v1.2.0 tag is an immutable release snapshot at commit `37dc5f88e65cfc21987b9
 | [v1.2.0](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.2.0) | Optional Gradio sharing and application/documentation updates | `37dc5f88e65cfc21987b9fecef6ddda18be43596` |
 
 The v1.0.0 and v1.1.0 tags retain their historical targets. Do not retag published releases to make them point to the current default branch.
+
+
+## Final main-branch verification (29 December 2026)
+
+| Item | Verified state |
+|---|---|
+| Current main commit | `f0060fe24bd31489b891634a1e33ab3336eaa92d` |
+| Latest successful main CI | [Run 51975700338](https://github.com/Yash2822/text-to-image-generative-ai/actions/runs/51975700338) |
+| Windows test suite | 383 passed in 29.81 seconds; one upstream FastAPI/OpenTelemetry deprecation warning |
+| Ubuntu test suite | 383 passed in 22.17 seconds; one upstream FastAPI/OpenTelemetry deprecation warning |
+| PR #19 | Merged 26 December; PNDM SD 1.5 reference path |
+| PR #26 | Merged 26 December; corrected prompt-token test and reference defaults |
+| PR #27 | Merged 26 December; reference workflow regression tests |
+| PR #28 | Merged 26 December; Gradio Studio session-library upgrade |
+| Latest published release | v1.2.0 remains the latest immutable release; later changes are on main and not yet tagged as a new release |
+
+### Final inference validation
+
+The project author ran the merged reference path on the RTX 3050 Laptop GPU using Stable Diffusion 1.5, PNDM, FP16, sequential CPU offloading, 512 × 512 resolution, 25 steps, guidance 7.5 and seed 42. The recorded generation time was 30.70 seconds and peak allocated VRAM was approximately 1.17 GB (out of 4 GB).
+
+The author subsequently completed the Gradio manual acceptance checklist and confirmed that selected-image regeneration works. The UI created a session ZIP archive, but the browser transfer/download of an individual PNG and ZIP was not manually completed. The application tests validate file creation and callback wiring; they do not independently verify a browser download.
+
+### Optional dependency maintenance
+
+Dependabot PRs #20-#24 are currently open:
+- #20 Gradio `>=6.34.0,<7`
+- #21 PyYAML `>=6.0.5,<7`
+- #22 PEFT `>=0.21.3,<0.22`
+- #23 Matplotlib `>=3.10.9,<4`
+- #24 Pillow `>=12.3.0,<13`
+
+These PRs were mergeable when inspected, but no workflow runs were found for their head commits during this audit. Keep them separate from the completed internship submission. Review and run full Windows/Ubuntu CI before merging any dependency update.
 
 ## Six-task implementation
 
@@ -126,3 +162,14 @@ The repository publication blocker is closed. Remaining work outside the source 
 - Releases: https://github.com/Yash2822/text-to-image-generative-ai/releases
 - CI workflow: https://github.com/Yash2822/text-to-image-generative-ai/actions/workflows/ci.yml
 - ElevanceSkills internship policy: https://www.elevanceskills.com/internship
+
+
+## 29 December close-out actions
+
+The 40-page final engineering report and editable DOCX were prepared on 28 December 2026. The report includes the six-task development history, negative experimental findings, quantitative evaluations, COCO audit anomalies, final GPU inference validation, Gradio Studio upgrade and remaining acceptance limitations.
+
+The user reports that the PR #28 manual UI acceptance checklist is complete and exact regeneration works. The browser download of an individual PNG and the session ZIP has not been explicitly verified, although ZIP archive creation was observed. This is the only remaining application acceptance check.
+
+The final portal upload and confirmation receipt require the project owner's access and cannot be completed through repository maintenance.
+
+For a concise owner-side action list, see [Final Submission Handover Checklist](final_submission_handover.md).
