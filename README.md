@@ -13,7 +13,6 @@ The repository deliberately preserves experimental outcomes, including models th
 **Current main commit:** `f0060fe24bd31489b891634a1e33ab3336eaa92d` (26 December 2026).  
 **Latest main CI:** 383 tests passed on Windows and 383 on Ubuntu (26 December 2026; [run 51975700338](https://github.com/Yash2822/text-to-image-generative-ai/actions/runs/51975700338)); each platform reports one upstream FastAPI/OpenTelemetry deprecation warning.  
 **Verified GPU inference:** Stable Diffusion 1.5 + PNDM generated a 512 × 512 image in 30.70 seconds on the RTX 3050 Laptop GPU; peak allocated VRAM was 1.17 GB.  
-**Latest published release:** `v1.2.0` remains the latest immutable release; subsequent merged application work is on `main` and has not yet been published as a new release.
 
 > **Research status:** The six implementation work packages have been developed and evaluated. The COCO GAN experiments did not achieve competitive semantic image quality, the attention variant did not outperform its baseline, and the COCO LoRA did not demonstrate an aggregate improvement over base SD 1.5. These findings are documented rather than hidden.
 
