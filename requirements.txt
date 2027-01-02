@@ -3,7 +3,7 @@ numpy>=1.24,<3
 pandas>=2.0,<4
 
 # Configuration
-pyyaml>=6.0,<7
+pyyaml>=6.0.5,<7
 
 # Hugging Face model and data stack
 # Minimums reflect the versions used by the final Windows application and CI.
