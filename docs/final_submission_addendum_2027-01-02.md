@@ -7,15 +7,15 @@
 
 ## 1. Repository state after the report was prepared
 
-The 40-page engineering report is dated 28 December 2026 and records `f0060fe24bd31489b891634a1e33ab3336eaa92d` as its final main commit. The live public `main` branch now points to `72537c24eb3a4f72bde4ed8ead5a2c6a179114c4`, committed 29 December 2026 with the message “Refresh final submission documentation and handover checklist.” The repository README and handover checklist were refreshed in that commit. The intervening change is documentation and handover synchronisation, not another model or application feature change.
+The 40-page engineering report is dated 28 December 2026 and records `f0060fe24bd31489b891634a1e33ab3336eaa92d` as its final main commit. The public `main` branch was subsequently advanced to `72537c24eb3a4f72bde4ed8ead5a2c6a179114c4` on 29 December 2026 by a documentation-only refresh of the README and handover checklist. This did not introduce another model or application feature.
 
 The latest published GitHub release remains `v1.2.0`, published 20 December 2026. It is an immutable release snapshot and predates the merged Gradio Studio upgrade PR #28. This does not prevent submission: cite the public repository's `main` branch as the current source, and cite PR #28 as the application upgrade. A new release is optional and should not delay submission.
 
 ## 2. Current repository checks
 
 - Repository is public: `Yash2822/text-to-image-generative-ai`.
-- Latest `main` commit at the time of this addendum: `72537c24eb3a4f72bde4ed8ead5a2c6a179114c4` (29 December 2026).
-- Successful CI is recorded on the application baseline `f0060fe24bd31489b891634a1e33ab3336eaa92d`: 383 tests passed on Windows and 383 on Ubuntu. The report itself is accurate that the PR #28 application-upgrade commit passed CI; the later `72537c2` and this addendum commit are documentation-only commits. No new CI run was returned for the addendum commit at the time of this check.
+- The pre-addendum `main` head was `72537c24eb3a4f72bde4ed8ead5a2c6a179114c4` (29 December 2026). This addendum is a documentation-only follow-up.
+- Successful CI is recorded on the application baseline `f0060fe24bd31489b891634a1e33ab3336eaa92d`: 383 tests passed on Windows and 383 on Ubuntu. The PR #28 application-upgrade commit passed CI; later commits in this finalisation sequence update documentation only. The current addendum commit's own CI status should be checked at the linked Actions run before citing current-main CI as passing.
 - The workflow runs on pushes and pull requests to `main`, using Python 3.10 and CPU PyTorch. It runs dependency checks, CLI help checks and pytest on both Ubuntu and Windows.
 - Five open Dependabot PRs remain: #20 Gradio, #21 PyYAML, #22 PEFT, #23 Matplotlib and #24 Pillow. They are not internship deliverables. Do not merge them without running current cross-platform CI on each proposed dependency change.
 
