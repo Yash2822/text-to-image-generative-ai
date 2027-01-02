@@ -14,8 +14,8 @@ The latest published GitHub release remains `v1.2.0`, published 20 December 2026
 ## 2. Current repository checks
 
 - Repository is public: `Yash2822/text-to-image-generative-ai`.
-- Latest `main` commit: `72537c24eb3a4f72bde4ed8ead5a2c6a179114c4` (29 December 2026).
-- The README records successful CI on the pre-documentation main baseline `f0060fe24bd31489b891634a1e33ab3336eaa92d`: 383 tests passed on Windows and 383 on Ubuntu.
+- Latest `main` commit at the time of this addendum: `72537c24eb3a4f72bde4ed8ead5a2c6a179114c4` (29 December 2026).
+- Successful CI is recorded on the application baseline `f0060fe24bd31489b891634a1e33ab3336eaa92d`: 383 tests passed on Windows and 383 on Ubuntu. The report itself is accurate that the PR #28 application-upgrade commit passed CI; the later `72537c2` and this addendum commit are documentation-only commits. No new CI run was returned for the addendum commit at the time of this check.
 - The workflow runs on pushes and pull requests to `main`, using Python 3.10 and CPU PyTorch. It runs dependency checks, CLI help checks and pytest on both Ubuntu and Windows.
 - Five open Dependabot PRs remain: #20 Gradio, #21 PyYAML, #22 PEFT, #23 Matplotlib and #24 Pillow. They are not internship deliverables. Do not merge them without running current cross-platform CI on each proposed dependency change.
 
@@ -31,7 +31,7 @@ The COCO audit assessment records all 118,287 train images and all 5,000 validat
 
 The report package ZIP was checked successfully: it contains seven entries, all members passed ZIP CRC verification, and it includes the PDF report, editable DOCX, evidence assessment, handover checklist, README and SHA-256 manifest. It does not contain the two large source evidence ZIPs; the package README correctly instructs that they be retained separately.
 
-The separately stored evaluation retry ZIP was checked successfully: 74 entries, no corrupt members. The materialised copy of the large COCO training/audit evidence archive did not expose a readable central directory, so this addendum does not certify that copy as a valid ZIP. Use the original local archive from the project machine or re-export it there and test it before uploading. Do not upload the failed materialised copy solely because its filename ends in `.zip`.
+The separately stored evaluation retry ZIP was checked successfully: 74 entries, no corrupt members. The materialised copy of the large COCO training/audit evidence archive did not expose a readable central directory in this verification environment, so this addendum does not certify that copy as a valid ZIP. The Library metadata shows the expected original archive was stored separately, but its integrity must be tested on the project machine before uploading. Do not upload any copy that fails the ZIP test.
 
 ## 5. Owner-side final actions
 
