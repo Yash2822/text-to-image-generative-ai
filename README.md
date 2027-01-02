@@ -10,8 +10,9 @@ The repository deliberately preserves experimental outcomes, including models th
 **Latest published release:** [`v1.2.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.2.0) (20 December 2026)  
 **Published releases:** [`v1.0.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.0.0) · [`v1.1.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.1.0) · [`v1.2.0`](https://github.com/Yash2822/text-to-image-generative-ai/releases/tag/v1.2.0)  
 **v1.2.0 release commit:** `37dc5f88e65cfc21987b9fecef6ddda18be43596`  
-**Application baseline reviewed for finalization:** `f0060fe24bd31489b891634a1e33ab3336eaa92d` (26 December 2026; before this documentation-only PR).  
-**Latest main CI:** 383 tests passed on Windows and 383 on Ubuntu (26 December 2026; [run 51975700338](https://github.com/Yash2822/text-to-image-generative-ai/actions/runs/51975700338)); each platform reports one upstream FastAPI/OpenTelemetry deprecation warning.  
+**Application baseline reviewed for finalization:** `f0060fe24bd31489b891634a1e33ab3336eaa92d` (26 December 2026; PR #28 application changes).  
+**CI-verified documentation baseline:** `4ffa872f9143c3a4ee4e47c7fd2ac2249a6112f8` (2 January 2027).  
+**Latest verified main CI:** 383 tests passed on Windows and 383 on Ubuntu (2 January 2027; [run 53270270396](https://github.com/Yash2822/text-to-image-generative-ai/actions/runs/53270270396)); each platform reports one upstream FastAPI/OpenTelemetry deprecation warning.  
 **Verified GPU inference:** Stable Diffusion 1.5 + PNDM generated a 512 × 512 image in 30.70 seconds on the RTX 3050 Laptop GPU; peak allocated VRAM was 1.17 GB.  
 
 > **Research status:** The six implementation work packages have been developed and evaluated. The COCO GAN experiments did not achieve competitive semantic image quality, the attention variant did not outperform its baseline, and the COCO LoRA did not demonstrate an aggregate improvement over base SD 1.5. These findings are documented rather than hidden.
@@ -314,7 +315,7 @@ For the 4 GB RTX 3050, use 512×512 images, moderate inference steps, and one ge
 
 The latest application changes were merged through PRs #19, #26, #27 and #28. The Gradio Studio has separate Create and History & Downloads workspaces, aspect-ratio presets, editable negative-prompt presets, positive/negative prompt token warnings, individual image downloads, per-session output folders, JSON/TXT metadata, session ZIP export and exact regeneration from recorded settings.
 
-The author reports that the manual UI acceptance checklist and regeneration were completed. Session ZIP creation was observed, but the actual browser download of both a PNG and ZIP was not independently completed. The history index is kept in the active Gradio session and is not automatically reconstructed after a server restart; image and metadata files persist on disk.
+The project owner subsequently completed browser acceptance for an individual PNG download and the complete session ZIP download/extraction, in addition to confirming regeneration. The history index is kept in the active Gradio session and is not automatically reconstructed after a server restart; image and metadata files persist on disk. See the 2 January 2027 submission addendum for the latest evidence archive and submission status.
 
 The CI workflow validates the application and callback contracts using mocks. It does not run diffusion generation or assess image quality. The separate RTX 3050 smoke test verifies real Stable Diffusion 1.5 inference with PNDM, FP16 and sequential CPU offloading.
 
