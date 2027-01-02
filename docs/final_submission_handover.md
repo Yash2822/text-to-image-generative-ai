@@ -1,88 +1,56 @@
 # Final Submission Handover Checklist
 
-**Prepared:** 29 December 2026  
+**Updated:** 2 January 2027  
 **Repository:** https://github.com/Yash2822/text-to-image-generative-ai  
-**Application baseline reviewed:** `f0060fe24bd31489b891634a1e33ab3336eaa92d` (before the documentation-only PR #29)  
-**Current project state:** Six internship tasks implemented; final Gradio Studio merged; report and evidence archives prepared.
+**CI-verified commit:** 4ffa872f9143c3a4ee4e47c7fd2ac2249a6112f8  
+**Latest verified CI:** [Run #69, 2 January 2027](https://github.com/Yash2822/text-to-image-generative-ai/actions/runs/53270270396)
 
 ## 1. Work completed and verified
 
-- Six internship work packages implemented and evaluated.
-- COCO 2017 train and validation audits completed. All images decoded; two invalid non-positive-height bounding boxes were identified in the training annotations and documented.
-- CLIP tokenization and text-embedding contract validated.
-- Shape CGAN, COCO Text-GAN baseline and attention variant trained and evaluated. Their quality limitations and negative results are documented.
-- Stable Diffusion 1.5 COCO LoRA trained, exported and compared against the base model. No aggregate improvement over the base model was demonstrated.
-- Base Stable Diffusion 1.5 reference inference path using PNDM tested on the RTX 3050 Laptop GPU.
-- Gradio Studio upgraded through merged PR #28. The user manually accepted the UI and confirmed exact regeneration works.
-- Latest main CI run [51975700338](https://github.com/Yash2822/text-to-image-generative-ai/actions/runs/51975700338): 383 Windows tests and 383 Ubuntu tests passed.
-- Final 40-page PDF report, editable DOCX and evidence package generated.
+- Six internship tasks implemented, documented and evaluated.
+- COCO 2017 train/validation audit completed. All 118,287 train and 5,000 validation images decoded; two invalid train bounding-box annotations are documented.
+- CLIP tokenization and embedding contracts validated.
+- Shape CGAN, COCO Text-GAN baseline/attention and SD 1.5 COCO LoRA experiments evaluated, including negative results.
+- Base SD 1.5 PNDM inference verified on the RTX 3050 Laptop GPU.
+- Gradio Studio PR #28 merged. Regeneration manually verified.
+- Individual PNG browser download manually verified by the project owner.
+- Session ZIP browser download and extraction manually verified by the project owner.
+- GitHub Actions run #69 passed: 383 tests on Windows and 383 on Ubuntu. Both jobs passed dependency checks, CLI checks and pytest.
+- Final 40-page PDF report and editable DOCX are prepared. An updated PDF with this 2 January 2027 addendum is being prepared separately.
 
-## 2. Actions that still require the project owner's machine
+## 2. One remaining evidence blocker
 
-### A. Verify browser downloads (approximately 10-15 minutes)
+The uploaded internship_evidence_20261226_231403(4).zip is truncated and invalid. It is 84,175 bytes short in its final PNG payload and has no ZIP central directory/end record. Do not upload it.
 
-1. Launch the application from the current main branch:
-   `python -m app.gradio_app`
-2. Generate one image and use **Download latest image** or **Selected image download**. Confirm the browser downloads a PNG and it opens correctly.
-3. Open **History & Downloads** and use **Export complete session (ZIP)**.
-4. Download the ZIP, extract it, and confirm it contains the PNG plus TXT and JSON metadata sidecars.
-5. Keep one downloaded PNG and the extracted ZIP as final application evidence.
+Recreate the archive from the original evidence folder, not from the broken ZIP. Example:
 
-The application tests and UI confirm archive creation, but the actual browser transfer for a PNG and ZIP was not independently completed during the final project review.
+    $Source = "C:\path\to\original_evidence_folder"
+    $Output = "C:\Users\yashn\Downloads\internship_evidence_20270102_repacked.zip"
+    if (Test-Path $Output) { Remove-Item $Output }
+    Compress-Archive -Path (Join-Path $Source '*') -DestinationPath $Output -CompressionLevel Optimal
+    python -m zipfile -t $Output
+    Get-FileHash $Output -Algorithm SHA256
 
-### B. Confirm official submission details (approximately 10-20 minutes)
+Keep the original evidence folder unchanged. The separate evaluation retry archive (74 entries) and final report package ZIP (7 entries) were previously validated successfully.
 
-Before uploading, check the PDF cover and portal metadata for:
-- Official internship/project title.
-- Author name formatting.
-- Institution/college name, if required.
-- Internship start/end dates, if required.
-- Mentor/supervisor name, if required.
-- Required certificate, declaration, acknowledgement or plagiarism statement.
-- File format, maximum upload size and separate task-wise attachment requirements.
+## 3. Administrative checks
 
-Do not add an invented date, institution, mentor or signature. Use the exact official details from the internship portal or program documentation.
+The project owner confirms that the report cover and official details are reviewed. No declaration, acknowledgement, signature, plagiarism disclosure or AI-assistance disclosure is required. No maximum upload size has been specified. Other portal requirements are in order.
 
-### C. Submit to the internship portal (approximately 30-60 minutes)
+## 4. Submission actions
 
-1. Upload the final PDF report.
-2. Upload the supporting evidence archive or the exact task-specific artifacts requested by the portal.
-3. Add the public repository URL: https://github.com/Yash2822/text-to-image-generative-ai
-4. Add the final project demonstration or Gradio URL only if requested and only after checking that a temporary share link is active.
-5. Open each uploaded file from the portal preview/download, where supported.
-6. Save the submission receipt or confirmation screenshot.
+1. Rebuild and validate the COCO evidence ZIP.
+2. Use the updated final PDF report.
+3. Upload the report, repository URL and requested evidence archive(s). Upload the DOCX only if requested.
+4. Open portal previews/downloads to confirm the uploaded files.
+5. Submit and save the portal confirmation receipt or screenshot.
 
-## 3. Files prepared
+## 5. Deliberately not required
 
-- `Final_Engineering_Report_Text_to_Image_Generation_2026.pdf` - final 40-page report.
-- `Final_Engineering_Report_Text_to_Image_Generation_2026.docx` - editable master.
-- `Final_Engineering_Report_Package_2026.zip` - report, editable source, evidence assessment and checksums.
-- `internship_evidence_20261226_231403.zip` - COCO audit, training, checkpoints and supporting evaluation evidence.
-- `internship_evaluation_retry_20261226_233248.zip` - paired GAN and LoRA evaluation outputs.
-
-Keep the two evidence archives unchanged. They preserve the source evaluation artifacts.
-
-## 4. Optional maintenance, not a submission blocker
-
-Five Dependabot PRs (#20-#24) remain open for Gradio, PyYAML, PEFT, Matplotlib and Pillow. No CI runs were found for their head commits during the 29 December review. Do not merge them automatically. Review each dependency diff and run full Windows/Ubuntu CI before merging.
-
-The latest published release remains v1.2.0. The current main branch contains later merged application improvements but has not yet been tagged as a new release. Creating a new release can be done after final internship acceptance; it is not required for submission.
-
-## 5. What is deliberately not required
-
-- No further GAN training.
-- No further LoRA training.
-- No additional full COCO audit.
+- No further GAN or LoRA training.
 - No model architecture changes.
-- No dataset deletion before formal evaluation and acceptance.
-- No merging of unverified dependency updates.
+- No merging of optional Dependabot PRs.
+- No new GitHub release.
+- No dataset or checkpoint cleanup before formal evaluation and acceptance.
 
-## 6. Final closure criteria
-
-The project can be treated as submitted when:
-1. PNG and ZIP downloads have been verified once.
-2. The final report's official submission details match the portal.
-3. Required report/evidence files have been uploaded.
-4. The portal shows a successful submission receipt.
-
-Formal internship completion/acceptance remains the evaluator's decision.
+Formal internship completion remains the evaluator's decision.
